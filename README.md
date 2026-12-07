@@ -10,14 +10,14 @@ Simple, mobile-first website: React + Vite + Tailwind CSS. All data is saved in 
 | **Home** | Countdown, trip dates, destinations / visited count, trip progress, next activity, KRW + MYR budget and spending |
 | **Itinerary** | Day 1–5 vertical timeline. Add, edit, delete and reorder (▲▼) activities, mark them visited, open them in Naver Map, set a theme for each day. Times are shown in 12-hour format (e.g. 9:00 AM – 11:30 AM) |
 | **Budget** | Separate KRW and MYR budgets and expenses. **No currency conversion.** Each expense keeps the currency it was entered in |
-| **Destinations** | Live place search, a "Search on Naver Map" button, and your saved places list |
+| **Destinations** | Search box with suggestions from a built-in list of popular places, a "Search on Naver Map" button, and your saved places list |
 
-### Place search (live)
-The search box in **Itinerary → Add destination** and on the **Destinations** page shows a live dropdown of places as you type, in English or Korean.
-- Results come from **Photon** (photon.komoot.io), a free, open-source search service built on **OpenStreetMap** data. No API key, no account, no server needed. Code: `src/lib/placeSearch.js`.
-- Picking a result fills in the English name, Korean name and address.
-- OpenStreetMap is good for well-known places but may be missing small shops or cafés. For those, use **Search on Naver Map** (opens `https://map.naver.com/p/search/<keyword>`, or the Naver Map app on iPhone), then type the details in.
-- Why not Google or Naver? Google Places needs an API key **and** a billing account with a credit card. Naver's place search needs a secret key and a server.
+### About Naver search
+The official Naver place search API needs a Client ID **and Client Secret** and can't be called straight from a browser, so it would need a server.
+This site doesn't use it. Instead:
+- Suggestions come from a **built-in list** of about 40 popular places (`src/data/places.js`). They are labelled as such, not as live Naver results.
+- **Search on Naver Map** opens `https://map.naver.com/p/search/<keyword>`. On iPhone this opens the Naver Map app if it's installed.
+- Use **Add manually** to save any place you found on Naver Map.
 
 ## Run locally
 
@@ -45,6 +45,7 @@ Or use the CLI: `npx vercel` (preview) and then `npx vercel --prod`.
 ## Where to change things
 
 - Trip dates, expense categories, starting itinerary: `src/data/trip.js`
+- Built-in place suggestions: `src/data/places.js`
 
 ## Data and privacy
 Everything is stored in **this browser only** (localStorage keys start with `korea2027.`). Data does not sync between your phone and laptop, and clearing Safari website data deletes it.
