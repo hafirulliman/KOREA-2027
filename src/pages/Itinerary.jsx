@@ -1,0 +1,293 @@
+import { useState } from 'react'
+import { Plus, Pencil, Trash2, ChevronUp, ChevronDown, Navigation, Clock, MapPin, StickyNote, Check } from 'lucide-react'
+import { TRIP } from '../data/trip.js'
+import { addDays, formatDate } from '../lib/format.js'
+import { newId } from '../lib/storage.js'
+import { naverMapUrl, placeQuery } from '../lib/naver.js'
+import { Card, Button, LinkButton, IconButton, Field, Sheet, inputClass, ProgressBar } from '../components/ui.jsx'
+
+const EMPTY_FORM = { name: '', koreanName: '', address: '', time: '', endTime: '', description: '', notes: '' }
+
+function ActivityForm({ initial, initialDay, onSave, onCancel }) {
+  const [form, setForm] = useState({ ...EMPTY_FORM, ...initial })
+  const [day, setDay] = useState(initialDay)
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+
+  const submit = (e) => {
+    e.preventDefault()
+    if (!form.name.trim()) return
+    onSave({ ...form, name: form.name.trim() }, day)
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <Field label="Destination name *">
+        <input className={inputClass} value={form.name} onChange={set('name')} placeholder="e.g. Gyeongbokgung Palace" required autoFocus />
+      </Field>
+      <Field label="Korean name" hint="Used for the Naver Map search – gives the most accurate result.">
+        <input className={inputClass} value={form.koreanName} onChange={set('koreanName')} placeholder="e.g. 경복궁" lang="ko" />
+      </Field>
+      <Field label="Address">
+        <input className={inputClass} value={form.address} onChange={set('address')} placeholder="e.g. 서울 종로구 사직로 161" />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Start time">
+          <input type="time" className={inputClass} value={form.time} onChange={set('time')} />
+        </Field>
+        <Field label="End time">
+          <input type="time" className={inputClass} value={form.endTime} onChange={set('endTime')} />
+        </Field>
+      </div>
+      <Field label="Day">
+        <select className={inputClass} value={day} onChange={(e) => setDay(Number(e.target.value))}>
+          {[1, 2, 3, 4, 5].map((d) => (
+            <option key={d} value={d}>
+              Day {d} – {formatDate(addDays(TRIP.startDate, d - 1))}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Description">
+        <textarea className={inputClass} rows={2} value={form.description} onChange={set('description')} />
+      </Field>
+      <Field label="Notes">
+        <textarea className={inputClass} rows={2} value={form.notes} onChange={set('notes')} placeholder="Tickets, opening hours, food to try…" />
+      </Field>
+      <div className="grid grid-cols-2 gap-3 pt-2">
+        <Button variant="secondary" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">Save</Button>
+      </div>
+    </form>
+  )
+}
+
+function DayTitleForm({ initial, onSave, onCancel }) {
+  const [title, setTitle] = useState(initial)
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(title.trim())
+      }}
+      className="space-y-3"
+    >
+      <Field label="Day theme">
+        <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Myeongdong & Namsan" autoFocus />
+      </Field>
+      <div className="grid grid-cols-2 gap-3 pt-2">
+        <Button variant="secondary" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">Save</Button>
+      </div>
+    </form>
+  )
+}
+
+function ActivityCard({ item, isFirst, isLast, onToggle, onEdit, onDelete, onMove }) {
+  return (
+    <div className="relative pl-9">
+      {/* timeline dot */}
+      <div
+        aria-hidden="true"
+        className={`absolute left-0 top-4 z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 transition-colors ${
+          item.visited ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white text-transparent'
+        }`}
+      >
+        <Check size={16} strokeWidth={3} />
+      </div>
+
+      <Card className={item.visited ? 'bg-emerald-50/40' : ''}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            {(item.time || item.endTime) && (
+              <p className="flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                <Clock size={13} />
+                {item.time}
+                {item.endTime && ` – ${item.endTime}`}
+              </p>
+            )}
+            <h3 className={`mt-0.5 font-bold leading-snug ${item.visited ? 'text-slate-500 line-through decoration-emerald-600/60' : ''}`}>
+              {item.name}
+            </h3>
+            {item.koreanName && <p className="text-sm text-slate-500" lang="ko">{item.koreanName}</p>}
+          </div>
+          <div className="-mr-2 -mt-1 flex shrink-0 flex-col">
+            <IconButton label="Move up" onClick={() => onMove(-1)} disabled={isFirst}>
+              <ChevronUp size={18} />
+            </IconButton>
+            <IconButton label="Move down" onClick={() => onMove(1)} disabled={isLast}>
+              <ChevronDown size={18} />
+            </IconButton>
+          </div>
+        </div>
+
+        {item.address && (
+          <p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600">
+            <MapPin size={14} className="mt-0.5 shrink-0" /> {item.address}
+          </p>
+        )}
+        {item.description && <p className="mt-2 text-sm text-slate-700">{item.description}</p>}
+        {item.notes && (
+          <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 px-2.5 py-2 text-sm text-amber-900">
+            <StickyNote size={14} className="mt-0.5 shrink-0" /> {item.notes}
+          </p>
+        )}
+
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={!!item.visited} onChange={onToggle} className="h-5 w-5 accent-emerald-600" />
+          Visited
+        </label>
+
+        <div className="mt-3 flex items-center gap-2">
+          <LinkButton href={naverMapUrl(placeQuery(item))} className="flex-1 py-2">
+            <Navigation size={15} /> Open in Naver Map
+          </LinkButton>
+          <IconButton label={`Edit ${item.name}`} onClick={onEdit} className="border border-slate-200">
+            <Pencil size={16} />
+          </IconButton>
+          <IconButton label={`Delete ${item.name}`} onClick={onDelete} className="border border-red-100 text-red-500 hover:bg-red-50 hover:text-red-600">
+            <Trash2 size={16} />
+          </IconButton>
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+export default function Itinerary({ itinerary, setItinerary, selectedDay, setSelectedDay }) {
+  const [editing, setEditing] = useState(null) // null | { item?: activity } (no item = adding)
+  const [editingTitle, setEditingTitle] = useState(false)
+
+  const day = itinerary.find((d) => d.day === selectedDay) || itinerary[0]
+  const done = day.items.filter((i) => i.visited).length
+
+  const updateDay = (dayNum, fn) =>
+    setItinerary((prev) => prev.map((d) => (d.day === dayNum ? { ...d, items: fn(d.items) } : d)))
+
+  const toggle = (id) => updateDay(day.day, (items) => items.map((i) => (i.id === id ? { ...i, visited: !i.visited } : i)))
+
+  const remove = (item) => {
+    if (window.confirm(`Delete "${item.name}" from Day ${day.day}?`)) {
+      updateDay(day.day, (items) => items.filter((i) => i.id !== item.id))
+    }
+  }
+
+  const move = (index, dir) =>
+    updateDay(day.day, (items) => {
+      const next = [...items]
+      const target = index + dir
+      if (target < 0 || target >= next.length) return items
+      ;[next[index], next[target]] = [next[target], next[index]]
+      return next
+    })
+
+  const save = (data, targetDay) => {
+    const existing = editing.item
+    if (existing && targetDay === day.day) {
+      // edit in place
+      updateDay(day.day, (items) => items.map((i) => (i.id === existing.id ? { ...i, ...data } : i)))
+    } else {
+      const item = existing ? { ...existing, ...data } : { id: newId(), visited: false, ...data }
+      setItinerary((prev) =>
+        prev.map((d) => {
+          let items = d.items
+          if (existing && d.day === day.day) items = items.filter((i) => i.id !== existing.id) // moved to other day
+          if (d.day === targetDay) items = [...items, item]
+          return { ...d, items }
+        }),
+      )
+      if (targetDay !== day.day) setSelectedDay(targetDay)
+    }
+    setEditing(null)
+  }
+
+  const saveTitle = (title) => {
+    setItinerary((prev) => prev.map((d) => (d.day === day.day ? { ...d, title } : d)))
+    setEditingTitle(false)
+  }
+
+  return (
+    <div>
+      {/* Day selector */}
+      <div className="mb-4 grid grid-cols-5 gap-1.5">
+        {itinerary.map((d) => {
+          const active = d.day === day.day
+          const date = addDays(TRIP.startDate, d.day - 1)
+          return (
+            <button
+              key={d.day}
+              type="button"
+              onClick={() => setSelectedDay(d.day)}
+              className={`rounded-xl border px-1 py-2 text-center transition-colors ${
+                active ? 'border-navy-900 bg-navy-900 text-white' : 'border-slate-200 bg-white text-navy-900 hover:border-slate-300'
+              }`}
+            >
+              <span className="block text-sm font-bold">Day {d.day}</span>
+              <span className={`block text-[11px] ${active ? 'text-slate-300' : 'text-slate-500'}`}>{formatDate(date, false).replace(' 2027', '')}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <Card className="mb-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-slate-500">{formatDate(addDays(TRIP.startDate, day.day - 1))}</p>
+            <h2 className="text-lg font-bold">
+              Day {day.day}
+              {day.title ? <span className="font-semibold text-slate-600"> · {day.title}</span> : null}
+            </h2>
+          </div>
+          <IconButton label="Edit day theme" onClick={() => setEditingTitle(true)}>
+            <Pencil size={16} />
+          </IconButton>
+        </div>
+        <div className="mt-3 flex items-center gap-3">
+          <ProgressBar value={day.items.length ? (done / day.items.length) * 100 : 0} />
+          <span className="shrink-0 text-xs text-slate-500">
+            {done}/{day.items.length} visited
+          </span>
+        </div>
+      </Card>
+
+      {day.items.length === 0 ? (
+        <Card className="py-8 text-center text-sm text-slate-500">No activities for Day {day.day} yet.</Card>
+      ) : (
+        <div className="relative space-y-4">
+          {/* vertical timeline line */}
+          <div className="absolute bottom-6 left-[13px] top-6 w-0.5 bg-slate-200" aria-hidden="true" />
+          {day.items.map((item, index) => (
+            <ActivityCard
+              key={item.id}
+              item={item}
+              isFirst={index === 0}
+              isLast={index === day.items.length - 1}
+              onToggle={() => toggle(item.id)}
+              onEdit={() => setEditing({ item })}
+              onDelete={() => remove(item)}
+              onMove={(dir) => move(index, dir)}
+            />
+          ))}
+        </div>
+      )}
+
+      <Button className="mt-5 w-full py-3" onClick={() => setEditing({})}>
+        <Plus size={18} /> Add destination to Day {day.day}
+      </Button>
+
+      {editing && (
+        <Sheet title={editing.item ? 'Edit destination' : `Add destination`} onClose={() => setEditing(null)}>
+          <ActivityForm initial={editing.item} initialDay={day.day} onSave={save} onCancel={() => setEditing(null)} />
+        </Sheet>
+      )}
+      {editingTitle && (
+        <Sheet title={`Day ${day.day} theme`} onClose={() => setEditingTitle(false)}>
+          <DayTitleForm initial={day.title || ''} onSave={saveTitle} onCancel={() => setEditingTitle(false)} />
+        </Sheet>
+      )}
+    </div>
+  )
+}
