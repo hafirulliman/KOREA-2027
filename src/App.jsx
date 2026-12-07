@@ -32,6 +32,21 @@ export default function App() {
   const [checklist, setChecklist] = useLocalStorage('checklist', SEED_CHECKLIST)
   const [info, setInfo] = useLocalStorage('info', SEED_INFO)
 
+  // One-time update: the Description field was removed. Move any old
+  // description text into Notes so nothing is lost.
+  useEffect(() => {
+    setItinerary((prev) =>
+      prev.some((d) => d.items.some((i) => 'description' in i))
+        ? prev.map((d) => ({
+            ...d,
+            items: d.items.map(({ description, ...item }) =>
+              description ? { ...item, notes: [description, item.notes].filter(Boolean).join('\n') } : item,
+            ),
+          }))
+        : prev,
+    )
+  }, [setItinerary])
+
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())
     window.addEventListener('hashchange', onHash)

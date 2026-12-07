@@ -6,7 +6,7 @@ import { newId } from '../lib/storage.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
 import { Card, Button, LinkButton, IconButton, Field, Sheet, Segmented, inputClass, ProgressBar } from '../components/ui.jsx'
 
-const EMPTY_FORM = { name: '', koreanName: '', address: '', time: '', endTime: '', description: '', notes: '' }
+const EMPTY_FORM = { name: '', koreanName: '', address: '', time: '', endTime: '', notes: '' }
 
 function ActivityForm({ initial, initialDay, onSave, onCancel }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initial })
@@ -96,9 +96,6 @@ function ActivityForm({ initial, initialDay, onSave, onCancel }) {
         </select>
         <p className="text-xs text-slate-500">Added to your Budget automatically.</p>
       </div>
-      <Field label="Description">
-        <textarea className={inputClass} rows={2} value={form.description} onChange={set('description')} />
-      </Field>
       <Field label="Notes">
         <textarea className={inputClass} rows={2} value={form.notes} onChange={set('notes')} placeholder="Tickets, opening hours, food to try…" />
       </Field>
@@ -183,10 +180,9 @@ function ActivityCard({ item, isFirst, isLast, onToggle, onEdit, onDelete, onMov
             <span className="font-normal text-emerald-700">· {item.fee.category}</span>
           </p>
         )}
-        {item.description && <p className="mt-2 text-sm text-slate-700">{item.description}</p>}
         {item.notes && (
           <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 px-2.5 py-2 text-sm text-amber-900">
-            <StickyNote size={14} className="mt-0.5 shrink-0" /> {item.notes}
+            <StickyNote size={14} className="mt-0.5 shrink-0" /> <span className="min-w-0 whitespace-pre-wrap break-words">{item.notes}</span>
           </p>
         )}
 
