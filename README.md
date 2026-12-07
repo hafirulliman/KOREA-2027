@@ -10,14 +10,10 @@ Simple, mobile-first website: React + Vite + Tailwind CSS. All data is saved in 
 | **Home** | Countdown, trip dates, destinations / visited count, trip progress, next activity, KRW + MYR budget and spending |
 | **Itinerary** | Day 1–5 vertical timeline. Add, edit, delete and reorder (▲▼) activities, mark them visited, open them in Naver Map, set a theme for each day. Times are shown in 12-hour format (e.g. 9:00 AM – 11:30 AM). Optional **Fee** per activity (amount, KRW or MYR, category), added to the Budget automatically |
 | **Budget** | Separate KRW and MYR budgets and expenses. **No currency conversion.** Each expense keeps the currency it was entered in. Fees from the Itinerary appear here automatically (marked "Fee from Itinerary"); edit them in the Itinerary |
-| **Destinations** | Search box with suggestions from a built-in list of popular places, a "Search on Naver Map" button, and your saved places list |
+| **Info** | **Checklist**: packing list to tick off (add/delete items). **Important info**: editable cards for hotel address, flights and booking numbers, with a large-text view to show a taxi driver, plus tap-to-call emergency numbers (112, 119, 1330) |
 
-### About Naver search
-The official Naver place search API needs a Client ID **and Client Secret** and can't be called straight from a browser, so it would need a server.
-This site doesn't use it. Instead:
-- Suggestions come from a **built-in list** of about 40 popular places (`src/data/places.js`). They are labelled as such, not as live Naver results.
-- **Search on Naver Map** opens `https://map.naver.com/p/search/<keyword>`. On iPhone this opens the Naver Map app if it's installed.
-- Use **Add manually** to save any place you found on Naver Map.
+### Naver Map
+Each itinerary activity has an **Open in Naver Map** button (`https://map.naver.com/p/search/<Korean name>`). On iPhone it opens the Naver Map app if installed.
 
 ## Run locally
 
@@ -44,7 +40,7 @@ Or use the CLI: `npx vercel` (preview) and then `npx vercel --prod`.
 
 ## Where to change things
 
-- Trip dates, expense categories, starting itinerary: `src/data/trip.js`
+- Trip dates, expense categories, starting itinerary, checklist, info cards, emergency numbers: `src/data/trip.js`
 - Built-in place suggestions: `src/data/places.js`
 
 ## Data and privacy

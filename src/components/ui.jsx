@@ -60,7 +60,7 @@ export function IconButton({ label, className = '', children, ...props }) {
 
 export function Field({ label, children, hint }) {
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className="mb-1 block text-xs font-semibold text-slate-600">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}

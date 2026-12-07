@@ -76,3 +76,37 @@ export const SEED_ITINERARY = [
   { day: 4, title: '', items: [] },
   { day: 5, title: '', items: [] },
 ]
+
+// Starting packing checklist (January in Seoul can drop below −10°C).
+export const SEED_CHECKLIST = [
+  'Passport (valid 6+ months)',
+  'K-ETA / entry approval (check if required)',
+  'Flight tickets / boarding pass',
+  'Hotel booking confirmation',
+  'Travel insurance',
+  'Cash (KRW) + travel card',
+  'T-money card',
+  'eSIM / SIM card / pocket Wi-Fi',
+  'Power adapter (Type C / F) + power bank',
+  'Winter jacket',
+  'Thermal wear (inner)',
+  'Gloves, scarf & beanie',
+  'Warm socks + comfortable shoes',
+  'Lip balm & moisturiser',
+  'Personal medicine',
+].map((text, i) => ({ id: `check-${i + 1}`, text, done: false }))
+
+// Starting "Important info" cards. All editable.
+export const SEED_INFO = [
+  { id: 'info-hotel', title: 'Hotel name & address (Korean)', details: '' },
+  { id: 'info-flight-out', title: 'Flight to Korea', details: '' },
+  { id: 'info-flight-back', title: 'Flight home', details: '' },
+  { id: 'info-booking', title: 'Booking numbers', details: '' },
+]
+
+// Fixed emergency numbers in Korea (tap to call)
+export const EMERGENCY_NUMBERS = [
+  { label: 'Police', number: '112' },
+  { label: 'Fire & Ambulance', number: '119' },
+  { label: 'Korea Travel Hotline (24h, English)', number: '1330' },
+]

@@ -24,6 +24,23 @@ input, select, textarea {
   font-size: 16px;
 }
 
+/* iPhone Safari gives time/date inputs a fixed minimum width and ignores
+   width: 100%, so two of them side by side overflow. Reset that. */
+input[type="time"],
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.875rem;
+  text-align: left;
+}
+input[type="time"]::-webkit-date-and-time-value,
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }

@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Home as HomeIcon, CalendarDays, Wallet, MapPin } from 'lucide-react'
+import { Home as HomeIcon, CalendarDays, Wallet, ClipboardList } from 'lucide-react'
 import { useLocalStorage } from './lib/storage.js'
-import { SEED_ITINERARY } from './data/trip.js'
+import { SEED_ITINERARY, SEED_CHECKLIST, SEED_INFO } from './data/trip.js'
 import Home from './pages/Home.jsx'
 import Itinerary from './pages/Itinerary.jsx'
 import Budget from './pages/Budget.jsx'
-import Destinations from './pages/Destinations.jsx'
+import Info from './pages/Info.jsx'
 
 const TABS = [
   { id: 'home', label: 'Home', title: 'Dashboard', icon: HomeIcon },
   { id: 'itinerary', label: 'Itinerary', title: 'Itinerary', icon: CalendarDays },
   { id: 'budget', label: 'Budget', title: 'Budget', icon: Wallet },
-  { id: 'destinations', label: 'Destinations', title: 'Destinations', icon: MapPin },
+  { id: 'info', label: 'Info', title: 'Checklist & Info', icon: ClipboardList },
 ]
 
 function tabFromHash() {
@@ -29,7 +29,8 @@ export default function App() {
   const [expenses, setExpenses] = useLocalStorage('expenses', [])
   const [budgets, setBudgets] = useLocalStorage('budgets', { KRW: 0, MYR: 0 })
   const [currency, setCurrency] = useLocalStorage('currency', 'KRW')
-  const [destinations, setDestinations] = useLocalStorage('destinations', [])
+  const [checklist, setChecklist] = useLocalStorage('checklist', SEED_CHECKLIST)
+  const [info, setInfo] = useLocalStorage('info', SEED_INFO)
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())
@@ -84,7 +85,7 @@ export default function App() {
             setCurrency={setCurrency}
           />
         )}
-        {tab === 'destinations' && <Destinations destinations={destinations} setDestinations={setDestinations} />}
+        {tab === 'info' && <Info checklist={checklist} setChecklist={setChecklist} info={info} setInfo={setInfo} />}
       </main>
 
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur" aria-label="Main">
