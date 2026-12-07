@@ -5,6 +5,7 @@ import { addDays, formatDate, formatTimeRange } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
 import { Card, Button, LinkButton, IconButton, Field, Sheet, inputClass, ProgressBar } from '../components/ui.jsx'
+import PlaceSearch from '../components/PlaceSearch.jsx'
 
 const EMPTY_FORM = { name: '', koreanName: '', address: '', time: '', endTime: '', description: '', notes: '' }
 
@@ -21,8 +22,14 @@ function ActivityForm({ initial, initialDay, onSave, onCancel }) {
 
   return (
     <form onSubmit={submit} className="space-y-3">
+      <div className="rounded-2xl bg-slate-50 p-3">
+        <p className="mb-2 text-xs font-semibold text-slate-600">Search a place (fills in the details below)</p>
+        <PlaceSearch
+          onSelect={(place) => setForm((f) => ({ ...f, name: place.name, koreanName: place.koreanName, address: place.address }))}
+        />
+      </div>
       <Field label="Destination name *">
-        <input className={inputClass} value={form.name} onChange={set('name')} placeholder="e.g. Gyeongbokgung Palace" required autoFocus />
+        <input className={inputClass} value={form.name} onChange={set('name')} placeholder="e.g. Gyeongbokgung Palace" required />
       </Field>
       <Field label="Korean name" hint="Used for the Naver Map search – gives the most accurate result.">
         <input className={inputClass} value={form.koreanName} onChange={set('koreanName')} placeholder="e.g. 경복궁" lang="ko" />

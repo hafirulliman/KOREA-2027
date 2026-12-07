@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
-import { Search, Navigation, Plus, Pencil, Trash2, MapPin, ExternalLink, Info, Check, X, StickyNote } from 'lucide-react'
-import { searchPlaces } from '../data/places.js'
+import { useState } from 'react'
+import { Navigation, Plus, Pencil, Trash2, MapPin, StickyNote } from 'lucide-react'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
 import { newId } from '../lib/storage.js'
 import { Card, Button, LinkButton, IconButton, Field, Sheet, inputClass } from '../components/ui.jsx'
+import PlaceSearch from '../components/PlaceSearch.jsx'
 
 const EMPTY = { name: '', koreanName: '', address: '', notes: '' }
 
@@ -48,25 +48,12 @@ function PlaceForm({ initial, onSave, onCancel }) {
 }
 
 export default function Destinations({ destinations, setDestinations }) {
-  const [query, setQuery] = useState('')
-  const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null) // null | { place, id? }
-  const inputRef = useRef(null)
 
-  const suggestions = searchPlaces(query)
-  const savedNames = new Set(destinations.map((d) => d.name.toLowerCase()))
-  const showDropdown = open && query.trim().length > 0
-
-  const select = (place) => {
-    setOpen(false)
-    setEditing({ place: { name: place.name, koreanName: place.koreanName, address: place.address || '' } })
-  }
-
-  const addManually = () => {
-    setOpen(false)
+  const addManually = (query) => {
     // Put the typed keyword in the right field (Korean text -> Korean name)
     const q = query.trim()
-    const isKorean = /[가-힣]/.test(q)
+    const isKorean = /[\uac00-\ud7a3]/.test(q)
     setEditing({ place: isKorean ? { koreanName: q } : { name: q } })
   }
 
@@ -75,7 +62,6 @@ export default function Destinations({ destinations, setDestinations }) {
       setDestinations((prev) => prev.map((d) => (d.id === editing.id ? { ...d, ...data } : d)))
     } else {
       setDestinations((prev) => [{ id: newId(), ...data }, ...prev])
-      setQuery('')
     }
     setEditing(null)
   }
@@ -90,106 +76,15 @@ export default function Destinations({ destinations, setDestinations }) {
     <div className="space-y-4">
       <Card>
         <h2 className="font-bold">Find a place</h2>
-        <p className="mt-0.5 text-xs text-slate-500">Search in English or Korean.</p>
-
-        <div className="mt-3">
-          <div className="relative">
-            <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              ref={inputRef}
-              type="text"
-              enterKeyHint="search"
-              className={`${inputClass} pl-10 pr-10`}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                setOpen(true)
-              }}
-              onFocus={() => setOpen(true)}
-              onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
-              placeholder="e.g. Gyeongbokgung or 경복궁"
-              aria-label="Search destinations"
-              autoComplete="off"
-            />
-            {query && (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => {
-                  setQuery('')
-                  inputRef.current?.focus()
-                }}
-                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:text-navy-900"
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
-
-          {showDropdown && (
-            <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
-              <p className="border-b border-slate-100 bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-500">
-                Suggestions from built-in list of popular places (not live Naver results)
-              </p>
-              {suggestions.length > 0 ? (
-                <ul role="listbox" aria-label="Place suggestions">
-                  {suggestions.map((p) => (
-                    <li key={p.name}>
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected="false"
-                        onClick={() => select(p)}
-                        className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-emerald-50"
-                      >
-                        <MapPin size={16} className="mt-0.5 shrink-0 text-emerald-600" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold">
-                            {p.name} <span className="font-normal text-slate-500" lang="ko">{p.koreanName}</span>
-                          </span>
-                          {p.address && <span className="block truncate text-xs text-slate-500">{p.address}</span>}
-                        </span>
-                        {savedNames.has(p.name.toLowerCase()) && (
-                          <span className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-emerald-600">
-                            <Check size={12} /> Saved
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="px-3 py-3 text-sm text-slate-500">No match in the built-in list. Search on Naver Map below, then add it manually.</p>
-              )}
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="w-full border-t border-slate-100 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50"
-              >
-                Close suggestions
-              </button>
-            </div>
+        <p className="mb-3 mt-0.5 text-xs text-slate-500">Search in English or Korean, then tap a result to save it.</p>
+        <PlaceSearch
+          onSelect={(place) => setEditing({ place })}
+          actions={(query) => (
+            <Button variant="secondary" onClick={() => addManually(query)}>
+              <Plus size={16} /> Add manually
+            </Button>
           )}
-        </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <LinkButton
-            href={query.trim() ? naverMapUrl(query) : undefined}
-            aria-disabled={!query.trim()}
-            onClick={(e) => !query.trim() && e.preventDefault()}
-            className={!query.trim() ? 'pointer-events-none opacity-50' : ''}
-          >
-            <ExternalLink size={16} /> Search on Naver Map
-          </LinkButton>
-          <Button variant="secondary" onClick={addManually}>
-            <Plus size={16} /> Add manually
-          </Button>
-        </div>
-
-        <p className="mt-3 flex items-start gap-1.5 text-xs text-slate-500">
-          <Info size={14} className="mt-px shrink-0" />
-          Live Naver autocomplete needs a private API key and a server, so this site doesn't use it. Find a place on Naver Map, then add it here.
-        </p>
+        />
       </Card>
 
       <div>
