@@ -2,6 +2,7 @@ import { CalendarDays, Clock, MapPin, Navigation, ChevronRight, PartyPopper } fr
 import { TRIP } from '../data/trip.js'
 import { formatDate, formatMoney, daysUntil, formatTimeRange } from '../lib/format.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
+import { allExpenses, totalsByCurrency } from '../lib/budget.js'
 import { Card, Button, LinkButton, ProgressBar } from '../components/ui.jsx'
 
 function Countdown() {
@@ -65,8 +66,7 @@ export default function Home({ itinerary, expenses, budgets, onOpenDay, onGo }) 
   const progress = all.length ? Math.round((visited / all.length) * 100) : 0
   const next = all.find((i) => !i.visited)
 
-  const spent = { KRW: 0, MYR: 0 }
-  expenses.forEach((e) => (spent[e.currency] += Number(e.amount) || 0))
+  const spent = totalsByCurrency(allExpenses(expenses, itinerary)) // includes itinerary fees
 
   return (
     <div className="space-y-3">

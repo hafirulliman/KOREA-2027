@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Receipt } from 'lucide-react'
+import { Plus, Pencil, Trash2, Receipt, CalendarDays } from 'lucide-react'
 import { EXPENSE_CATEGORIES, TRIP } from '../data/trip.js'
 import { CURRENCIES, formatMoney, formatDate, todayIso } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
+import { allExpenses, totalsByCurrency } from '../lib/budget.js'
 import { Card, Button, IconButton, Field, Sheet, Segmented, ProgressBar, inputClass } from '../components/ui.jsx'
 
 const CURRENCY_OPTIONS = [
@@ -108,17 +109,18 @@ function BudgetForm({ currency, initial, onSave, onCancel }) {
   )
 }
 
-export default function Budget({ expenses, setExpenses, budgets, setBudgets, currency, setCurrency }) {
+export default function Budget({ expenses, setExpenses, itinerary, onOpenDay, budgets, setBudgets, currency, setCurrency }) {
   const [editing, setEditing] = useState(null) // null | { expense? }
   const [editingBudget, setEditingBudget] = useState(false)
 
-  const totals = { KRW: 0, MYR: 0 }
-  expenses.forEach((e) => (totals[e.currency] += Number(e.amount) || 0))
+  // Manual expenses + fees entered in the itinerary
+  const everything = allExpenses(expenses, itinerary)
+  const totals = totalsByCurrency(everything)
 
   const budget = Number(budgets[currency]) || 0
   const spent = totals[currency]
   const remaining = budget - spent
-  const list = expenses
+  const list = everything
     .filter((e) => e.currency === currency)
     .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : b.date.localeCompare(a.date)))
 
@@ -160,7 +162,7 @@ export default function Budget({ expenses, setExpenses, budgets, setBudgets, cur
             <p className="text-xs font-medium text-slate-500">Total {c} expenses</p>
             <p className="mt-1 text-lg font-bold">{formatMoney(totals[c], c)}</p>
             <p className="text-xs text-slate-500">{(() => {
-                const n = expenses.filter((e) => e.currency === c).length
+                const n = everything.filter((e) => e.currency === c).length
                 return `${n} ${n === 1 ? 'item' : 'items'}`
               })()}</p>
           </button>
@@ -212,12 +214,22 @@ export default function Budget({ expenses, setExpenses, budgets, setBudgets, cur
             {list.map((e) => (
               <Card key={e.id} className="flex items-center gap-3 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{e.name}</p>
+                  <p className="font-semibold leading-snug">{e.name}</p>
                   <p className="text-xs text-slate-500">
                     {e.category} · {formatDate(e.date)}
                   </p>
+                  {e.fromItinerary && (
+                    <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                      <CalendarDays size={11} /> Fee from Itinerary · Day {e.day}
+                    </p>
+                  )}
                 </div>
                 <p className="shrink-0 font-bold">{formatMoney(e.amount, e.currency)}</p>
+                {e.fromItinerary ? (
+                  <Button variant="secondary" className="shrink-0 px-3 py-1.5 text-xs" onClick={() => onOpenDay(e.day)} aria-label={`Edit fee for ${e.name} in Itinerary`}>
+                    Edit
+                  </Button>
+                ) : (
                 <div className="flex shrink-0">
                   <IconButton label={`Edit ${e.name}`} onClick={() => setEditing({ expense: e })}>
                     <Pencil size={16} />
@@ -226,6 +238,7 @@ export default function Budget({ expenses, setExpenses, budgets, setBudgets, cur
                     <Trash2 size={16} />
                   </IconButton>
                 </div>
+                )}
               </Card>
             ))}
           </div>

@@ -1,22 +1,33 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, ChevronUp, ChevronDown, Navigation, Clock, MapPin, StickyNote, Check } from 'lucide-react'
-import { TRIP } from '../data/trip.js'
-import { addDays, formatDate, formatTimeRange } from '../lib/format.js'
+import { Plus, Pencil, Trash2, ChevronUp, ChevronDown, Navigation, Clock, MapPin, StickyNote, Check, Ticket } from 'lucide-react'
+import { TRIP, EXPENSE_CATEGORIES } from '../data/trip.js'
+import { addDays, formatDate, formatTimeRange, formatMoney, CURRENCIES } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
-import { Card, Button, LinkButton, IconButton, Field, Sheet, inputClass, ProgressBar } from '../components/ui.jsx'
+import { Card, Button, LinkButton, IconButton, Field, Sheet, Segmented, inputClass, ProgressBar } from '../components/ui.jsx'
 
 const EMPTY_FORM = { name: '', koreanName: '', address: '', time: '', endTime: '', description: '', notes: '' }
 
 function ActivityForm({ initial, initialDay, onSave, onCancel }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initial })
   const [day, setDay] = useState(initialDay)
+  // Optional fee (entrance ticket, food, etc.) – counted in the Budget
+  const [fee, setFee] = useState({
+    amount: initial?.fee?.amount ? String(initial.fee.amount) : '',
+    currency: initial?.fee?.currency || 'KRW',
+    category: initial?.fee?.category || 'Attractions',
+  })
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
   const submit = (e) => {
     e.preventDefault()
     if (!form.name.trim()) return
-    onSave({ ...form, name: form.name.trim() }, day)
+    const amount = parseFloat(fee.amount)
+    const savedFee =
+      amount > 0
+        ? { amount: fee.currency === 'KRW' ? Math.round(amount) : Math.round(amount * 100) / 100, currency: fee.currency, category: fee.category }
+        : null
+    onSave({ ...form, name: form.name.trim(), fee: savedFee }, day)
   }
 
   return (
@@ -47,6 +58,44 @@ function ActivityForm({ initial, initialDay, onSave, onCancel }) {
           ))}
         </select>
       </Field>
+      <div className="space-y-2 rounded-2xl bg-slate-50 p-3">
+        <p className="text-xs font-semibold text-slate-600">
+          Fee <span className="font-normal text-slate-500">(optional – leave empty if free)</span>
+        </p>
+        <div className="flex gap-2">
+          <input
+            className={`${inputClass} min-w-0 flex-1`}
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step={fee.currency === 'KRW' ? '1' : '0.01'}
+            value={fee.amount}
+            onChange={(e) => setFee({ ...fee, amount: e.target.value })}
+            placeholder={fee.currency === 'KRW' ? 'e.g. 3000' : 'e.g. 10.00'}
+            aria-label={`Fee amount (${CURRENCIES[fee.currency].symbol})`}
+          />
+          <Segmented
+            label="Fee currency"
+            options={[
+              { value: 'KRW', label: '₩ KRW' },
+              { value: 'MYR', label: 'RM' },
+            ]}
+            value={fee.currency}
+            onChange={(currency) => setFee({ ...fee, currency })}
+          />
+        </div>
+        <select
+          className={inputClass}
+          value={fee.category}
+          onChange={(e) => setFee({ ...fee, category: e.target.value })}
+          aria-label="Fee category"
+        >
+          {EXPENSE_CATEGORIES.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+        <p className="text-xs text-slate-500">Added to your Budget automatically.</p>
+      </div>
       <Field label="Description">
         <textarea className={inputClass} rows={2} value={form.description} onChange={set('description')} />
       </Field>
@@ -126,6 +175,12 @@ function ActivityCard({ item, isFirst, isLast, onToggle, onEdit, onDelete, onMov
         {item.address && (
           <p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600">
             <MapPin size={14} className="mt-0.5 shrink-0" /> {item.address}
+          </p>
+        )}
+        {item.fee && Number(item.fee.amount) > 0 && (
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-sm font-semibold text-emerald-800">
+            <Ticket size={14} /> {formatMoney(item.fee.amount, item.fee.currency)}
+            <span className="font-normal text-emerald-700">· {item.fee.category}</span>
           </p>
         )}
         {item.description && <p className="mt-2 text-sm text-slate-700">{item.description}</p>}

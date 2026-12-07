@@ -8,8 +8,8 @@ Simple, mobile-first website: React + Vite + Tailwind CSS. All data is saved in 
 | Tab | What it does |
 | --- | --- |
 | **Home** | Countdown, trip dates, destinations / visited count, trip progress, next activity, KRW + MYR budget and spending |
-| **Itinerary** | Day 1–5 vertical timeline. Add, edit, delete and reorder (▲▼) activities, mark them visited, open them in Naver Map, set a theme for each day. Times are shown in 12-hour format (e.g. 9:00 AM – 11:30 AM) |
-| **Budget** | Separate KRW and MYR budgets and expenses. **No currency conversion.** Each expense keeps the currency it was entered in |
+| **Itinerary** | Day 1–5 vertical timeline. Add, edit, delete and reorder (▲▼) activities, mark them visited, open them in Naver Map, set a theme for each day. Times are shown in 12-hour format (e.g. 9:00 AM – 11:30 AM). Optional **Fee** per activity (amount, KRW or MYR, category), added to the Budget automatically |
+| **Budget** | Separate KRW and MYR budgets and expenses. **No currency conversion.** Each expense keeps the currency it was entered in. Fees from the Itinerary appear here automatically (marked "Fee from Itinerary"); edit them in the Itinerary |
 | **Destinations** | Search box with suggestions from a built-in list of popular places, a "Search on Naver Map" button, and your saved places list |
 
 ### About Naver search

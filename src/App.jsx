@@ -76,6 +76,8 @@ export default function App() {
           <Budget
             expenses={expenses}
             setExpenses={setExpenses}
+            itinerary={itinerary}
+            onOpenDay={openDay}
             budgets={budgets}
             setBudgets={setBudgets}
             currency={currency}
