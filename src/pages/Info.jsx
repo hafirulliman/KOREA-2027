@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Maximize2, Phone, ShieldAlert } from 'lucide-react'
+import { Plus, Pencil, Trash2, Maximize2, Phone, ShieldAlert, ChevronUp, ChevronDown } from 'lucide-react'
 import { EMERGENCY_NUMBERS } from '../data/trip.js'
 import { newId } from '../lib/storage.js'
 import { Card, Button, IconButton, Field, Sheet, Segmented, ProgressBar, SectionTitle, inputClass } from '../components/ui.jsx'
@@ -14,6 +14,15 @@ function Checklist({ checklist, setChecklist }) {
     setChecklist((prev) => [...prev, { id: newId(), text: text.trim(), done: false }])
     setText('')
   }
+
+  const move = (index, dir) =>
+    setChecklist((prev) => {
+      const target = index + dir
+      if (target < 0 || target >= prev.length) return prev
+      const next = [...prev]
+      ;[next[index], next[target]] = [next[target], next[index]]
+      return next
+    })
 
   const toggle = (id) => setChecklist((prev) => prev.map((i) => (i.id === id ? { ...i, done: !i.done } : i)))
 
@@ -51,19 +60,40 @@ function Checklist({ checklist, setChecklist }) {
       {checklist.length === 0 ? (
         <Card className="py-8 text-center text-sm text-slate-500">Checklist is empty. Add your first item above.</Card>
       ) : (
-        <Card className="divide-y divide-slate-100 p-0">
-          {checklist.map((item) => (
-            <div key={item.id} className="flex items-center gap-3 px-4 py-2.5">
-              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+        <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+          {checklist.map((item, index) => (
+            <div key={item.id} className="flex items-center gap-2 py-1.5 pl-3 pr-1.5">
+              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-1">
                 <input type="checkbox" checked={item.done} onChange={() => toggle(item.id)} className="h-5 w-5 shrink-0 accent-emerald-600" />
                 <span className={`text-sm ${item.done ? 'text-slate-400 line-through' : 'font-medium'}`}>{item.text}</span>
               </label>
+              {/* Reorder: compact up/down stacked vertically */}
+              <div className="flex shrink-0 flex-col">
+                <button
+                  type="button"
+                  aria-label={`Move ${item.text} up`}
+                  onClick={() => move(index, -1)}
+                  disabled={index === 0}
+                  className="flex h-6 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-navy-900 disabled:opacity-25 disabled:hover:bg-transparent"
+                >
+                  <ChevronUp size={18} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Move ${item.text} down`}
+                  onClick={() => move(index, 1)}
+                  disabled={index === checklist.length - 1}
+                  className="flex h-6 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-navy-900 disabled:opacity-25 disabled:hover:bg-transparent"
+                >
+                  <ChevronDown size={18} />
+                </button>
+              </div>
               <IconButton label={`Delete ${item.text}`} onClick={() => remove(item)} className="shrink-0 text-slate-400 hover:bg-red-50 hover:text-red-600">
                 <Trash2 size={16} />
               </IconButton>
             </div>
           ))}
-        </Card>
+        </div>
       )}
     </div>
   )
