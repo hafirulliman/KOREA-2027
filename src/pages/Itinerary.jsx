@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, ChevronUp, ChevronDown, Navigation, Clock, MapPin, StickyNote, Check, Ticket } from 'lucide-react'
+import { Plus, Pencil, Trash2, Bus, Navigation, Clock, MapPin, StickyNote, Check, Ticket } from 'lucide-react'
 import { TRIP, EXPENSE_CATEGORIES } from '../data/trip.js'
 import { addDays, formatDate, formatTimeRange, formatMoney, CURRENCIES } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
+import SortableList, { DragHandle, moveItem } from '../components/Sortable.jsx'
+import { TransportForm, TransportCard } from '../components/Transport.jsx'
+import { isPlace, isTransport } from '../lib/transport.js'
 import { Card, Button, LinkButton, IconButton, Field, Sheet, Segmented, inputClass, ProgressBar } from '../components/ui.jsx'
 
 const EMPTY_FORM = { name: '', koreanName: '', address: '', time: '', endTime: '', notes: '' }
@@ -132,7 +135,7 @@ function DayTitleForm({ initial, onSave, onCancel }) {
   )
 }
 
-function ActivityCard({ item, isFirst, isLast, onToggle, onEdit, onDelete, onMove }) {
+function ActivityCard({ item, handleProps, onToggle, onEdit, onDelete }) {
   return (
     <div className="relative pl-9">
       {/* timeline dot */}
@@ -145,7 +148,7 @@ function ActivityCard({ item, isFirst, isLast, onToggle, onEdit, onDelete, onMov
         <Check size={16} strokeWidth={3} />
       </div>
 
-      <Card className={item.visited ? 'bg-emerald-50/40' : ''}>
+      <Card className={item.visited ? 'bg-[#f3fbf7]!' : ''}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             {(item.time || item.endTime) && (
@@ -159,14 +162,7 @@ function ActivityCard({ item, isFirst, isLast, onToggle, onEdit, onDelete, onMov
             </h3>
             {item.koreanName && <p className="text-sm text-slate-500" lang="ko">{item.koreanName}</p>}
           </div>
-          <div className="-mr-2 -mt-1 flex shrink-0 flex-col">
-            <IconButton label="Move up" onClick={() => onMove(-1)} disabled={isFirst}>
-              <ChevronUp size={18} />
-            </IconButton>
-            <IconButton label="Move down" onClick={() => onMove(1)} disabled={isLast}>
-              <ChevronDown size={18} />
-            </IconButton>
-          </div>
+          <DragHandle label={`Drag ${item.name} to reorder`} {...handleProps} className="-mr-2 -mt-1" />
         </div>
 
         {item.address && (
@@ -209,10 +205,12 @@ function ActivityCard({ item, isFirst, isLast, onToggle, onEdit, onDelete, onMov
 
 export default function Itinerary({ itinerary, setItinerary, selectedDay, setSelectedDay }) {
   const [editing, setEditing] = useState(null) // null | { item?: activity } (no item = adding)
+  const [editingTransport, setEditingTransport] = useState(null) // null | { item? }
   const [editingTitle, setEditingTitle] = useState(false)
 
   const day = itinerary.find((d) => d.day === selectedDay) || itinerary[0]
-  const done = day.items.filter((i) => i.visited).length
+  const places = day.items.filter(isPlace)
+  const done = places.filter((i) => i.visited).length
 
   const updateDay = (dayNum, fn) =>
     setItinerary((prev) => prev.map((d) => (d.day === dayNum ? { ...d, items: fn(d.items) } : d)))
@@ -220,19 +218,20 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
   const toggle = (id) => updateDay(day.day, (items) => items.map((i) => (i.id === id ? { ...i, visited: !i.visited } : i)))
 
   const remove = (item) => {
-    if (window.confirm(`Delete "${item.name}" from Day ${day.day}?`)) {
+    const what = isTransport(item) ? 'this transport' : `"${item.name}"`
+    if (window.confirm(`Delete ${what} from Day ${day.day}?`)) {
       updateDay(day.day, (items) => items.filter((i) => i.id !== item.id))
     }
   }
 
-  const move = (index, dir) =>
-    updateDay(day.day, (items) => {
-      const next = [...items]
-      const target = index + dir
-      if (target < 0 || target >= next.length) return items
-      ;[next[index], next[target]] = [next[target], next[index]]
-      return next
-    })
+  const reorder = (from, to) => updateDay(day.day, (items) => moveItem(items, from, to))
+
+  const saveTransport = (data) => {
+    const existing = editingTransport.item
+    if (existing) updateDay(day.day, (items) => items.map((i) => (i.id === existing.id ? { ...i, ...data } : i)))
+    else updateDay(day.day, (items) => [...items, { id: newId(), type: 'transport', ...data }])
+    setEditingTransport(null)
+  }
 
   const save = (data, targetDay) => {
     const existing = editing.item
@@ -296,9 +295,9 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
           </IconButton>
         </div>
         <div className="mt-3 flex items-center gap-3">
-          <ProgressBar value={day.items.length ? (done / day.items.length) * 100 : 0} />
+          <ProgressBar value={places.length ? (done / places.length) * 100 : 0} />
           <span className="shrink-0 text-xs text-slate-500">
-            {done}/{day.items.length} visited
+            {done}/{places.length} visited
           </span>
         </div>
       </Card>
@@ -306,31 +305,54 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
       {day.items.length === 0 ? (
         <Card className="py-8 text-center text-sm text-slate-500">No activities for Day {day.day} yet.</Card>
       ) : (
-        <div className="relative space-y-4">
+        <div className="relative">
           {/* vertical timeline line */}
           <div className="absolute bottom-6 left-[13px] top-6 w-0.5 bg-slate-200" aria-hidden="true" />
-          {day.items.map((item, index) => (
-            <ActivityCard
-              key={item.id}
-              item={item}
-              isFirst={index === 0}
-              isLast={index === day.items.length - 1}
-              onToggle={() => toggle(item.id)}
-              onEdit={() => setEditing({ item })}
-              onDelete={() => remove(item)}
-              onMove={(dir) => move(index, dir)}
-            />
-          ))}
+          <SortableList
+            items={day.items}
+            onReorder={reorder}
+            className="space-y-4"
+            gap={16}
+            renderItem={(item, { handleProps }) =>
+              isTransport(item) ? (
+                <TransportCard
+                  item={item}
+                  handleProps={handleProps}
+                  onEdit={() => setEditingTransport({ item })}
+                  onDelete={() => remove(item)}
+                />
+              ) : (
+                <ActivityCard
+                  item={item}
+                  handleProps={handleProps}
+                  onToggle={() => toggle(item.id)}
+                  onEdit={() => setEditing({ item })}
+                  onDelete={() => remove(item)}
+                />
+              )
+            }
+          />
         </div>
       )}
 
-      <Button className="mt-5 w-full py-3" onClick={() => setEditing({})}>
-        <Plus size={18} /> Add destination to Day {day.day}
-      </Button>
+      <div className="mt-5 space-y-2">
+        <Button className="w-full py-3" onClick={() => setEditing({})}>
+          <Plus size={18} /> Add destination to Day {day.day}
+        </Button>
+        <Button variant="secondary" className="w-full py-3" onClick={() => setEditingTransport({})}>
+          <Bus size={18} /> Add transportation
+        </Button>
+        {day.items.length > 1 && <p className="pt-1 text-center text-xs text-slate-500">Drag ⠿ to move transport between places.</p>}
+      </div>
 
       {editing && (
         <Sheet title={editing.item ? 'Edit destination' : `Add destination`} onClose={() => setEditing(null)}>
           <ActivityForm initial={editing.item} initialDay={day.day} onSave={save} onCancel={() => setEditing(null)} />
+        </Sheet>
+      )}
+      {editingTransport && (
+        <Sheet title={editingTransport.item ? 'Edit transportation' : 'Add transportation'} onClose={() => setEditingTransport(null)}>
+          <TransportForm initial={editingTransport.item} onSave={saveTransport} onCancel={() => setEditingTransport(null)} />
         </Sheet>
       )}
       {editingTitle && (

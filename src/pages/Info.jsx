@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Maximize2, Phone, ShieldAlert, ChevronUp, ChevronDown } from 'lucide-react'
+import { Plus, Pencil, Trash2, Maximize2, Phone, ShieldAlert } from 'lucide-react'
 import { EMERGENCY_NUMBERS } from '../data/trip.js'
 import { newId } from '../lib/storage.js'
+import SortableList, { DragHandle, moveItem } from '../components/Sortable.jsx'
 import { Card, Button, IconButton, Field, Sheet, Segmented, ProgressBar, SectionTitle, inputClass } from '../components/ui.jsx'
 
 function Checklist({ checklist, setChecklist }) {
@@ -15,14 +16,7 @@ function Checklist({ checklist, setChecklist }) {
     setText('')
   }
 
-  const move = (index, dir) =>
-    setChecklist((prev) => {
-      const target = index + dir
-      if (target < 0 || target >= prev.length) return prev
-      const next = [...prev]
-      ;[next[index], next[target]] = [next[target], next[index]]
-      return next
-    })
+  const reorder = (from, to) => setChecklist((prev) => moveItem(prev, from, to))
 
   const toggle = (id) => setChecklist((prev) => prev.map((i) => (i.id === id ? { ...i, done: !i.done } : i)))
 
@@ -60,39 +54,25 @@ function Checklist({ checklist, setChecklist }) {
       {checklist.length === 0 ? (
         <Card className="py-8 text-center text-sm text-slate-500">Checklist is empty. Add your first item above.</Card>
       ) : (
-        <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-          {checklist.map((item, index) => (
-            <div key={item.id} className="flex items-center gap-2 py-1.5 pl-3 pr-1.5">
-              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-1">
-                <input type="checkbox" checked={item.done} onChange={() => toggle(item.id)} className="h-5 w-5 shrink-0 accent-emerald-600" />
-                <span className={`text-sm ${item.done ? 'text-slate-400 line-through' : 'font-medium'}`}>{item.text}</span>
-              </label>
-              {/* Reorder: compact up/down stacked vertically */}
-              <div className="flex shrink-0 flex-col">
-                <button
-                  type="button"
-                  aria-label={`Move ${item.text} up`}
-                  onClick={() => move(index, -1)}
-                  disabled={index === 0}
-                  className="flex h-6 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-navy-900 disabled:opacity-25 disabled:hover:bg-transparent"
-                >
-                  <ChevronUp size={18} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Move ${item.text} down`}
-                  onClick={() => move(index, 1)}
-                  disabled={index === checklist.length - 1}
-                  className="flex h-6 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-navy-900 disabled:opacity-25 disabled:hover:bg-transparent"
-                >
-                  <ChevronDown size={18} />
-                </button>
+        <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+          <SortableList
+            items={checklist}
+            onReorder={reorder}
+            gap={0}
+            className="divide-y divide-slate-100"
+            renderItem={(item, { handleProps, dragging }) => (
+              <div className={`flex items-center gap-1 py-1.5 pl-3 pr-1.5 ${dragging ? 'rounded-xl bg-white' : ''}`}>
+                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-1">
+                  <input type="checkbox" checked={item.done} onChange={() => toggle(item.id)} className="h-5 w-5 shrink-0 accent-emerald-600" />
+                  <span className={`text-sm ${item.done ? 'text-slate-400 line-through' : 'font-medium'}`}>{item.text}</span>
+                </label>
+                <IconButton label={`Delete ${item.text}`} onClick={() => remove(item)} className="shrink-0 text-slate-400 hover:bg-red-50 hover:text-red-600">
+                  <Trash2 size={16} />
+                </IconButton>
+                <DragHandle label={`Drag ${item.text} to reorder`} {...handleProps} />
               </div>
-              <IconButton label={`Delete ${item.text}`} onClick={() => remove(item)} className="shrink-0 text-slate-400 hover:bg-red-50 hover:text-red-600">
-                <Trash2 size={16} />
-              </IconButton>
-            </div>
-          ))}
+            )}
+          />
         </div>
       )}
     </div>

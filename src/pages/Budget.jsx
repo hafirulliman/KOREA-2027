@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Receipt, CalendarDays } from 'lucide-react'
+import { Plus, Pencil, Trash2, Receipt, Ticket, Bus } from 'lucide-react'
 import { EXPENSE_CATEGORIES, TRIP } from '../data/trip.js'
 import { CURRENCIES, formatMoney, formatDate, todayIso } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
-import { allExpenses, totalsByCurrency } from '../lib/budget.js'
+import { allExpenses, totalsByCurrency, breakdown } from '../lib/budget.js'
 import { Card, Button, IconButton, Field, Sheet, Segmented, ProgressBar, inputClass } from '../components/ui.jsx'
 
 const CURRENCY_OPTIONS = [
@@ -116,6 +116,7 @@ export default function Budget({ expenses, setExpenses, itinerary, onOpenDay, bu
   // Manual expenses + fees entered in the itinerary
   const everything = allExpenses(expenses, itinerary)
   const totals = totalsByCurrency(everything)
+  const parts = breakdown(everything, currency)
 
   const budget = Number(budgets[currency]) || 0
   const spent = totals[currency]
@@ -198,6 +199,30 @@ export default function Budget({ expenses, setExpenses, itinerary, onOpenDay, bu
         {budget > 0 && <ProgressBar value={(spent / budget) * 100} className="mt-3 bg-white/15" />}
       </div>
 
+      <Card>
+        <p className="mb-2 text-xs font-medium text-slate-500">{currency} spending breakdown</p>
+        <div className="space-y-2 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2">
+              <Receipt size={15} className="text-slate-400" /> My expenses
+            </span>
+            <span className="font-semibold">{formatMoney(parts.manual, currency)}</span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2">
+              <Ticket size={15} className="text-emerald-600" /> Place fees (Itinerary)
+            </span>
+            <span className="font-semibold">{formatMoney(parts.place, currency)}</span>
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-lg bg-sky-50 px-2 py-1.5 -mx-2">
+            <span className="flex items-center gap-2 text-sky-900">
+              <Bus size={15} className="text-sky-600" /> Transport fees (Itinerary)
+            </span>
+            <span className="font-semibold text-sky-900">{formatMoney(parts.transport, currency)}</span>
+          </div>
+        </div>
+      </Card>
+
       <Button className="w-full py-3" onClick={() => setEditing({})}>
         <Plus size={18} /> Add expense
       </Button>
@@ -218,9 +243,14 @@ export default function Budget({ expenses, setExpenses, itinerary, onOpenDay, bu
                   <p className="text-xs text-slate-500">
                     {e.category} · {formatDate(e.date)}
                   </p>
-                  {e.fromItinerary && (
+                  {e.fromItinerary && e.kind === 'transport' && (
+                    <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700">
+                      <Bus size={11} /> Transport fee · Day {e.day}
+                    </p>
+                  )}
+                  {e.fromItinerary && e.kind !== 'transport' && (
                     <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                      <CalendarDays size={11} /> Fee from Itinerary · Day {e.day}
+                      <Ticket size={11} /> Fee from Itinerary · Day {e.day}
                     </p>
                   )}
                 </div>

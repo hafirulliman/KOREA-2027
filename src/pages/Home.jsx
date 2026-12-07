@@ -3,6 +3,7 @@ import { TRIP } from '../data/trip.js'
 import { formatDate, formatMoney, daysUntil, formatTimeRange } from '../lib/format.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
 import { allExpenses, totalsByCurrency } from '../lib/budget.js'
+import { isPlace } from '../lib/transport.js'
 import { Card, Button, LinkButton, ProgressBar } from '../components/ui.jsx'
 
 function Countdown() {
@@ -61,7 +62,8 @@ function MoneyRow({ currency, spent, budget }) {
 }
 
 export default function Home({ itinerary, expenses, budgets, onOpenDay, onGo }) {
-  const all = itinerary.flatMap((d) => d.items.map((item) => ({ ...item, day: d.day, dayTitle: d.title })))
+  // Places only – transport between places is not a destination
+  const all = itinerary.flatMap((d) => d.items.filter(isPlace).map((item) => ({ ...item, day: d.day, dayTitle: d.title })))
   const visited = all.filter((i) => i.visited).length
   const progress = all.length ? Math.round((visited / all.length) * 100) : 0
   const next = all.find((i) => !i.visited)
@@ -138,8 +140,9 @@ export default function Home({ itinerary, expenses, budgets, onOpenDay, onGo }) 
         <ProgressBar value={progress} />
         <div className="mt-4 space-y-1">
           {itinerary.map((d) => {
-            const done = d.items.filter((i) => i.visited).length
-            const total = d.items.length
+            const places = d.items.filter(isPlace)
+            const done = places.filter((i) => i.visited).length
+            const total = places.length
             return (
               <button
                 key={d.day}
