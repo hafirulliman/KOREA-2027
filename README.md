@@ -41,7 +41,6 @@ Or use the CLI: `npx vercel` (preview) and then `npx vercel --prod`.
 ## Where to change things
 
 - Trip dates, expense categories, starting itinerary, checklist, info cards, emergency numbers: `src/data/trip.js`
-- Built-in place suggestions: `src/data/places.js`
 
 ## Data and privacy
 Everything is stored in **this browser only** (localStorage keys start with `korea2027.`). Data does not sync between your phone and laptop, and clearing Safari website data deletes it.
