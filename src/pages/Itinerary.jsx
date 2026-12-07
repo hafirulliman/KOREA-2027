@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Plus, Pencil, Trash2, ChevronUp, ChevronDown, Navigation, Clock, MapPin, StickyNote, Check } from 'lucide-react'
 import { TRIP } from '../data/trip.js'
-import { addDays, formatDate } from '../lib/format.js'
+import { addDays, formatDate, formatTimeRange } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
 import { Card, Button, LinkButton, IconButton, Field, Sheet, inputClass, ProgressBar } from '../components/ui.jsx'
@@ -105,8 +105,7 @@ function ActivityCard({ item, isFirst, isLast, onToggle, onEdit, onDelete, onMov
             {(item.time || item.endTime) && (
               <p className="flex items-center gap-1 text-xs font-semibold text-emerald-700">
                 <Clock size={13} />
-                {item.time}
-                {item.endTime && ` – ${item.endTime}`}
+                {formatTimeRange(item.time, item.endTime)}
               </p>
             )}
             <h3 className={`mt-0.5 font-bold leading-snug ${item.visited ? 'text-slate-500 line-through decoration-emerald-600/60' : ''}`}>

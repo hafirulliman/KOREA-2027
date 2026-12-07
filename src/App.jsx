@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Home as HomeIcon, CalendarDays, MessageCircle, Wallet, MapPin } from 'lucide-react'
+import { Home as HomeIcon, CalendarDays, Wallet, MapPin } from 'lucide-react'
 import { useLocalStorage } from './lib/storage.js'
 import { SEED_ITINERARY } from './data/trip.js'
 import Home from './pages/Home.jsx'
 import Itinerary from './pages/Itinerary.jsx'
-import Phrases from './pages/Phrases.jsx'
 import Budget from './pages/Budget.jsx'
 import Destinations from './pages/Destinations.jsx'
 
 const TABS = [
   { id: 'home', label: 'Home', title: 'Dashboard', icon: HomeIcon },
   { id: 'itinerary', label: 'Itinerary', title: 'Itinerary', icon: CalendarDays },
-  { id: 'phrases', label: 'Phrases', title: 'Useful Phrases', icon: MessageCircle },
   { id: 'budget', label: 'Budget', title: 'Budget', icon: Wallet },
   { id: 'destinations', label: 'Destinations', title: 'Destinations', icon: MapPin },
 ]
@@ -74,7 +72,6 @@ export default function App() {
             setSelectedDay={setSelectedDay}
           />
         )}
-        {tab === 'phrases' && <Phrases />}
         {tab === 'budget' && (
           <Budget
             expenses={expenses}
@@ -89,7 +86,7 @@ export default function App() {
       </main>
 
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur" aria-label="Main">
-        <div className="mx-auto grid max-w-xl grid-cols-5">
+        <div className="mx-auto grid max-w-xl grid-cols-4">
           {TABS.map(({ id, label, icon: Icon }) => {
             const active = id === tab
             return (

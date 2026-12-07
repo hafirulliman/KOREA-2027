@@ -8,8 +8,7 @@ Simple, mobile-first website: React + Vite + Tailwind CSS. All data is saved in 
 | Tab | What it does |
 | --- | --- |
 | **Home** | Countdown, trip dates, destinations / visited count, trip progress, next activity, KRW + MYR budget and spending |
-| **Itinerary** | Day 1–5 vertical timeline. Add, edit, delete and reorder (▲▼) activities, mark them visited, open them in Naver Map, set a theme for each day |
-| **Phrases** | 7 categories of Korean phrases (Hangul, romanization, Malay). The speaker button plays the phrase with the browser's built-in Korean voice (ko-KR); tap again to replay |
+| **Itinerary** | Day 1–5 vertical timeline. Add, edit, delete and reorder (▲▼) activities, mark them visited, open them in Naver Map, set a theme for each day. Times are shown in 12-hour format (e.g. 9:00 AM – 11:30 AM) |
 | **Budget** | Separate KRW and MYR budgets and expenses. **No currency conversion.** Each expense keeps the currency it was entered in |
 | **Destinations** | Search box with suggestions from a built-in list of popular places, a "Search on Naver Map" button, and your saved places list |
 
@@ -19,10 +18,6 @@ This site doesn't use it. Instead:
 - Suggestions come from a **built-in list** of about 40 popular places (`src/data/places.js`). They are labelled as such, not as live Naver results.
 - **Search on Naver Map** opens `https://map.naver.com/p/search/<keyword>`. On iPhone this opens the Naver Map app if it's installed.
 - Use **Add manually** to save any place you found on Naver Map.
-
-### Korean audio
-Uses the free browser `SpeechSynthesis` API. If a device has no Korean voice, the page shows a notice.
-On iPhone: Settings → Accessibility → Spoken Content → Voices → Korean. Audio does not play when the phone's silent switch is on.
 
 ## Run locally
 
@@ -50,7 +45,6 @@ Or use the CLI: `npx vercel` (preview) and then `npx vercel --prod`.
 ## Where to change things
 
 - Trip dates, expense categories, starting itinerary: `src/data/trip.js`
-- Phrases: `src/data/phrases.js`
 - Built-in place suggestions: `src/data/places.js`
 
 ## Data and privacy

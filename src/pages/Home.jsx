@@ -1,6 +1,6 @@
 import { CalendarDays, Clock, MapPin, Navigation, ChevronRight, PartyPopper } from 'lucide-react'
 import { TRIP } from '../data/trip.js'
-import { formatDate, formatMoney, daysUntil } from '../lib/format.js'
+import { formatDate, formatMoney, daysUntil, formatTimeRange } from '../lib/format.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
 import { Card, Button, LinkButton, ProgressBar } from '../components/ui.jsx'
 
@@ -101,9 +101,9 @@ export default function Home({ itinerary, expenses, budgets, onOpenDay, onGo }) 
                 Day {next.day}
                 {next.dayTitle && ` · ${next.dayTitle}`}
               </span>
-              {next.time && (
+              {(next.time || next.endTime) && (
                 <span className="flex items-center gap-1">
-                  <Clock size={14} /> {next.time}{next.endTime && ` – ${next.endTime}`}
+                  <Clock size={14} /> {formatTimeRange(next.time, next.endTime)}
                 </span>
               )}
             </div>

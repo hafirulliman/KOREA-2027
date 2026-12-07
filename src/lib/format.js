@@ -45,3 +45,18 @@ export function daysUntil(iso) {
   const today = parseDate(todayIso())
   return Math.round((parseDate(iso) - today) / 86400000)
 }
+
+// '13:05' -> '1:05 PM' (12-hour clock)
+export function formatTime12(hhmm) {
+  if (!hhmm) return ''
+  const [h, m] = hhmm.split(':').map(Number)
+  if (Number.isNaN(h)) return hhmm
+  const suffix = h >= 12 ? 'PM' : 'AM'
+  const hour = h % 12 === 0 ? 12 : h % 12
+  return `${hour}:${String(m || 0).padStart(2, '0')} ${suffix}`
+}
+
+export function formatTimeRange(start, end) {
+  if (start && end) return `${formatTime12(start)} – ${formatTime12(end)}`
+  return formatTime12(start || end)
+}
