@@ -4,9 +4,10 @@ import { TRIP, EXPENSE_CATEGORIES } from '../data/trip.js'
 import { addDays, formatDate, formatTimeRange, formatMoney, CURRENCIES } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
-import SortableList, { DragHandle, moveItem } from '../components/Sortable.jsx'
+import SortableList, { DragHandle, moveById } from '../components/Sortable.jsx'
 import { TransportForm, TransportCard } from '../components/Transport.jsx'
 import { isPlace, isTransport } from '../lib/transport.js'
+import { changedFields } from '../lib/tripTree.js'
 import { Card, Button, LinkButton, IconButton, Field, Sheet, Segmented, inputClass, ProgressBar } from '../components/ui.jsx'
 
 const EMPTY_FORM = { name: '', koreanName: '', address: '', time: '', endTime: '', notes: '' }
@@ -224,30 +225,34 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
     }
   }
 
-  const reorder = (from, to) => updateDay(day.day, (items) => moveItem(items, from, to))
+  const reorder = (from, to, id) => updateDay(day.day, (items) => moveById(items, id, to))
 
   const saveTransport = (data) => {
     const existing = editingTransport.item
-    if (existing) updateDay(day.day, (items) => items.map((i) => (i.id === existing.id ? { ...i, ...data } : i)))
+    if (existing) updateDay(day.day, (items) => items.map((i) => (i.id === existing.id ? { ...i, ...changedFields(existing, data) } : i)))
     else updateDay(day.day, (items) => [...items, { id: newId(), type: 'transport', ...data }])
     setEditingTransport(null)
   }
 
   const save = (data, targetDay) => {
     const existing = editing.item
+    // Only the fields changed in the form – so a change made meanwhile on the
+    // other phone (e.g. Visited ticked) is not overwritten by the old value.
+    const changes = existing ? changedFields(existing, data) : null
     if (existing && targetDay === day.day) {
       // edit in place
-      updateDay(day.day, (items) => items.map((i) => (i.id === existing.id ? { ...i, ...data } : i)))
+      updateDay(day.day, (items) => items.map((i) => (i.id === existing.id ? { ...i, ...changes } : i)))
     } else {
-      const item = existing ? { ...existing, ...data } : { id: newId(), visited: false, ...data }
-      setItinerary((prev) =>
-        prev.map((d) => {
+      setItinerary((prev) => {
+        const latest = existing && prev.find((d) => d.day === day.day)?.items.find((i) => i.id === existing.id)
+        const item = existing ? { ...(latest || existing), ...changes } : { id: newId(), visited: false, ...data }
+        return prev.map((d) => {
           let items = d.items
           if (existing && d.day === day.day) items = items.filter((i) => i.id !== existing.id) // moved to other day
           if (d.day === targetDay) items = [...items, item]
           return { ...d, items }
-        }),
-      )
+        })
+      })
       if (targetDay !== day.day) setSelectedDay(targetDay)
     }
     setEditing(null)

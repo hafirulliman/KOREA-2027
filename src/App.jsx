@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Home as HomeIcon, CalendarDays, Wallet, ClipboardList } from 'lucide-react'
-import { useLocalStorage } from './lib/storage.js'
-import { SEED_ITINERARY, SEED_CHECKLIST, SEED_INFO } from './data/trip.js'
+import { useTripStore } from './lib/useTripStore.js'
+import { SyncGate, SyncStatus, SyncBanners } from './components/SyncScreens.jsx'
 import Home from './pages/Home.jsx'
 import Itinerary from './pages/Itinerary.jsx'
 import Budget from './pages/Budget.jsx'
@@ -24,28 +24,11 @@ export default function App() {
   const [tab, setTab] = useState(tabFromHash)
   const [selectedDay, setSelectedDay] = useState(1)
 
-  // All saved data (auto-saved to localStorage)
-  const [itinerary, setItinerary] = useLocalStorage('itinerary', SEED_ITINERARY)
-  const [expenses, setExpenses] = useLocalStorage('expenses', [])
-  const [budgets, setBudgets] = useLocalStorage('budgets', { KRW: 0, MYR: 0 })
-  const [currency, setCurrency] = useLocalStorage('currency', 'KRW')
-  const [checklist, setChecklist] = useLocalStorage('checklist', SEED_CHECKLIST)
-  const [info, setInfo] = useLocalStorage('info', SEED_INFO)
-
-  // One-time update: the Description field was removed. Move any old
-  // description text into Notes so nothing is lost.
-  useEffect(() => {
-    setItinerary((prev) =>
-      prev.some((d) => d.items.some((i) => 'description' in i))
-        ? prev.map((d) => ({
-            ...d,
-            items: d.items.map(({ description, ...item }) =>
-              description ? { ...item, notes: [description, item.notes].filter(Boolean).join('\n') } : item,
-            ),
-          }))
-        : prev,
-    )
-  }, [setItinerary])
+  // All trip data. With Firebase configured it is the shared live trip
+  // (both phones); otherwise it is saved on this phone only (localStorage).
+  const store = useTripStore()
+  const { itinerary, expenses, budgets, currency, checklist, info } = store.data
+  const { setItinerary, setExpenses, setBudgets, setCurrency, setChecklist, setInfo } = store.setters
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())
@@ -65,18 +48,25 @@ export default function App() {
 
   const current = TABS.find((t) => t.id === tab)
 
+  // Not registered / first setup / connecting: show that screen instead.
+  if (store.status !== 'ready') return <SyncGate store={store} />
+
   return (
     <div className="min-h-screen">
       <header className="pt-safe sticky top-0 z-30 bg-navy-900 text-white">
-        <div className="mx-auto flex max-w-xl items-baseline justify-between px-5 py-3.5">
+        <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-3">
           <h1 className="text-xl font-extrabold tracking-tight">
             KOREA <span className="text-emerald-400">2027</span>
           </h1>
-          <span className="text-sm font-medium text-slate-300">{current.title}</span>
+          <div className="text-right">
+            <span className="text-sm font-medium text-slate-300">{current.title}</span>
+            <SyncStatus sync={store.sync} />
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-xl px-4 pb-32 pt-4">
+        <SyncBanners store={store} />
         {tab === 'home' && (
           <Home itinerary={itinerary} expenses={expenses} budgets={budgets} onOpenDay={openDay} onGo={go} />
         )}
@@ -100,7 +90,7 @@ export default function App() {
             setCurrency={setCurrency}
           />
         )}
-        {tab === 'info' && <Info checklist={checklist} setChecklist={setChecklist} info={info} setInfo={setInfo} />}
+        {tab === 'info' && <Info checklist={checklist} setChecklist={setChecklist} info={info} setInfo={setInfo} store={store} />}
       </main>
 
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur" aria-label="Main">

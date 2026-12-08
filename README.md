@@ -45,5 +45,56 @@ Or use the CLI: `npx vercel` (preview) and then `npx vercel --prod`.
 
 - Trip dates, expense categories, starting itinerary, checklist, info cards, emergency numbers: `src/data/trip.js`
 
+## Shared live trip (Firebase)
+
+Two registered phones share one trip and see each other's changes live. It uses **Firebase Realtime Database** and **Anonymous Authentication**. There is no login screen and no extra server.
+
+Without the Firebase settings below, the app still works in "this phone only" mode (localStorage).
+
+### Environment variables
+
+Set these in Vercel (**Project → Settings → Environment Variables**), then redeploy. For local development, copy `.env.example` to `.env.local`.
+
+| Name | Where to find it |
+| --- | --- |
+| `VITE_FIREBASE_API_KEY` | Firebase Console → Project settings → Your apps → Web app → `apiKey` |
+| `VITE_FIREBASE_AUTH_DOMAIN` | same place → `authDomain` |
+| `VITE_FIREBASE_DATABASE_URL` | same place → `databaseURL` (or Realtime Database → Data, the URL at the top) |
+| `VITE_FIREBASE_PROJECT_ID` | same place → `projectId` |
+| `VITE_FIREBASE_APP_ID` | same place → `appId` |
+
+These are public identifiers, not secrets: every Firebase website sends them to the browser. **Do not** put a service account or private key anywhere in this project.
+
+### Security
+
+Access is controlled by `database.rules.json`. Paste it into Firebase Console → Realtime Database → **Rules** → **Publish**.
+
+- Nobody can read or write anything by default. There is no public access.
+- `/trip` can be read and written only by a signed-in user whose UID is in `/members` with the value `true`.
+- `/members` cannot be written from the app. Only the owner can add a phone, in the Firebase Console, so a new visitor never gets access by themselves.
+- A phone can only check its own membership. It cannot list the members.
+- The whole trip cannot be deleted from the app.
+
+### Registering a phone
+
+1. Open the website on the phone. It shows **This phone is not registered yet** and a **Device ID** (its anonymous UID).
+2. In Firebase Console → Realtime Database → **Data**, add under `members` a child whose key is that Device ID and whose value is `true`.
+3. The phone opens the trip by itself.
+
+A registered phone shows its Device ID in **Info → Important info → This phone**.
+
+If Safari's website data is cleared (or the site is unused for a long time), the phone gets a new Device ID. Register the new one and delete the old one. Adding the site to the Home Screen helps keep it.
+
+### First time: moving the existing data
+
+The first registered phone sees **Set up the shared trip**. Tapping **Copy this phone's data to the shared trip** uploads its saved data once. A database transaction makes sure it cannot happen twice. The phone's own copy is kept as a backup.
+
+If another phone also has older items that are not in the shared trip, it offers **Add to trip** once. That adds only the missing items, never duplicates, and does not change anything already shared.
+
+### Sync details
+
+- Every change sends only the fields that changed. If two phones edit different fields of the same item at the same time, both changes are kept.
+- The header shows **Saved / Saving… / Offline**. When offline, changes are kept and sent automatically when the connection returns, as long as the page stays open.
+
 ## Data and privacy
-Everything is stored in **this browser only** (localStorage keys start with `korea2027.`). Data does not sync between your phone and laptop, and clearing Safari website data deletes it.
+With Firebase configured, the trip is stored in your Firebase Realtime Database and shared by the registered phones only. Without Firebase, everything is stored in **this browser only** (localStorage keys start with `korea2027.`), and clearing Safari website data deletes it.

@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Maximize2, Phone, ShieldAlert } from 'lucide-react'
+import { Plus, Pencil, Trash2, Maximize2, Phone, ShieldAlert, Smartphone } from 'lucide-react'
 import { EMERGENCY_NUMBERS } from '../data/trip.js'
 import { newId } from '../lib/storage.js'
-import SortableList, { DragHandle, moveItem } from '../components/Sortable.jsx'
+import { changedFields } from '../lib/tripTree.js'
+import { CopyBox } from '../components/SyncScreens.jsx'
+import SortableList, { DragHandle, moveById } from '../components/Sortable.jsx'
 import { Card, Button, IconButton, Field, Sheet, Segmented, ProgressBar, SectionTitle, inputClass } from '../components/ui.jsx'
 
 function Checklist({ checklist, setChecklist }) {
@@ -16,7 +18,7 @@ function Checklist({ checklist, setChecklist }) {
     setText('')
   }
 
-  const reorder = (from, to) => setChecklist((prev) => moveItem(prev, from, to))
+  const reorder = (from, to, id) => setChecklist((prev) => moveById(prev, id, to))
 
   const toggle = (id) => setChecklist((prev) => prev.map((i) => (i.id === id ? { ...i, done: !i.done } : i)))
 
@@ -111,12 +113,15 @@ function InfoForm({ initial, onSave, onCancel }) {
   )
 }
 
-function ImportantInfo({ info, setInfo }) {
+function ImportantInfo({ info, setInfo, store }) {
   const [editing, setEditing] = useState(null) // null | { entry? }
   const [showing, setShowing] = useState(null) // entry shown in large text
 
   const save = (data) => {
-    if (editing.entry) setInfo((prev) => prev.map((i) => (i.id === editing.entry.id ? { ...i, ...data } : i)))
+    if (editing.entry) {
+      const changes = changedFields(editing.entry, data) // only what was edited
+      setInfo((prev) => prev.map((i) => (i.id === editing.entry.id ? { ...i, ...changes } : i)))
+    }
     else setInfo((prev) => [...prev, { id: newId(), ...data }])
     setEditing(null)
   }
@@ -181,6 +186,19 @@ function ImportantInfo({ info, setInfo }) {
         </div>
       </Card>
 
+      {store?.mode === 'firebase' && (
+        <Card>
+          <SectionTitle>
+            <span className="flex items-center gap-2">
+              <Smartphone size={18} className="text-emerald-600" /> This phone
+            </span>
+          </SectionTitle>
+          <p className="text-sm text-slate-600">Connected to the shared trip. Changes from both phones appear automatically.</p>
+          <p className="mb-1 mt-3 text-xs font-semibold text-slate-500">Device ID</p>
+          <CopyBox value={store.uid} />
+        </Card>
+      )}
+
       {editing && (
         <Sheet title={editing.entry ? 'Edit info' : 'Add info'} onClose={() => setEditing(null)}>
           <InfoForm initial={editing.entry} onSave={save} onCancel={() => setEditing(null)} />
@@ -198,7 +216,7 @@ function ImportantInfo({ info, setInfo }) {
   )
 }
 
-export default function Info({ checklist, setChecklist, info, setInfo }) {
+export default function Info({ checklist, setChecklist, info, setInfo, store }) {
   const [section, setSection] = useState('checklist')
   return (
     <div className="space-y-4">
@@ -212,7 +230,7 @@ export default function Info({ checklist, setChecklist, info, setInfo }) {
         onChange={setSection}
         className="flex w-full"
       />
-      {section === 'checklist' ? <Checklist checklist={checklist} setChecklist={setChecklist} /> : <ImportantInfo info={info} setInfo={setInfo} />}
+      {section === 'checklist' ? <Checklist checklist={checklist} setChecklist={setChecklist} /> : <ImportantInfo info={info} setInfo={setInfo} store={store} />}
     </div>
   )
 }

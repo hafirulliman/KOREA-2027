@@ -4,6 +4,7 @@ import { EXPENSE_CATEGORIES, TRIP } from '../data/trip.js'
 import { CURRENCIES, formatMoney, formatDate, todayIso } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import { allExpenses, totalsByCurrency, breakdown } from '../lib/budget.js'
+import { changedFields } from '../lib/tripTree.js'
 import { Card, Button, IconButton, Field, Sheet, Segmented, ProgressBar, inputClass } from '../components/ui.jsx'
 
 const CURRENCY_OPTIONS = [
@@ -127,7 +128,8 @@ export default function Budget({ expenses, setExpenses, itinerary, onOpenDay, bu
 
   const save = (data) => {
     if (editing.expense) {
-      setExpenses((prev) => prev.map((e) => (e.id === editing.expense.id ? { ...e, ...data } : e)))
+      const changes = changedFields(editing.expense, data) // only what was edited
+      setExpenses((prev) => prev.map((e) => (e.id === editing.expense.id ? { ...e, ...changes } : e)))
     } else {
       setExpenses((prev) => [...prev, { id: newId(), createdAt: Date.now(), ...data }])
     }

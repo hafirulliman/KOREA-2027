@@ -9,12 +9,20 @@ export function moveItem(list, from, to) {
   return next
 }
 
+// Move the item with id `id` to position `to`. Uses the id (not the old
+// position) so it stays correct if the other phone changed the list meanwhile.
+export function moveById(list, id, to, getKey = (i) => i.id) {
+  const from = list.findIndex((i) => getKey(i) === id)
+  if (from === -1) return list
+  return moveItem(list, from, Math.max(0, Math.min(to, list.length - 1)))
+}
+
 // A small drag & drop list that works with touch (iPhone) and mouse.
 // Uses pointer events because HTML5 drag & drop does not work on touch screens.
 // Only the handle starts a drag, so the page can still be scrolled normally.
 //
 // renderItem(item, { handleProps, dragging }) – spread handleProps on <DragHandle>.
-// onReorder(fromIndex, toIndex) is called once, when the item is dropped.
+// onReorder(fromIndex, toIndex, key) is called once, when the item is dropped.
 export default function SortableList({ items, getKey = (i) => i.id, onReorder, renderItem, className = '', gap = 12, autoScroll = true }) {
   const nodes = useRef(new Map())
   const drag = useRef(null) // mutable drag state (no re-render needed)
@@ -57,7 +65,7 @@ export default function SortableList({ items, getKey = (i) => i.id, onReorder, r
     document.body.style.userSelect = ''
     document.body.style.webkitUserSelect = ''
     setView(null)
-    if (commit && st.target !== st.index) onReorder(st.index, st.target)
+    if (commit && st.target !== st.index) onReorder(st.index, st.target, st.key)
   }
 
   // Stop cleanly if the list disappears mid-drag
