@@ -79,8 +79,8 @@ export const ITINERARY = [
         id: "d1-09",
         type: 'transport',
         legs: [
-          { id: "d1-09-1", mode: "Subway", from: "Jongno 3-ga (Line 3)", to: "Chungmuro" },
-          { id: "d1-09-2", mode: "Subway", from: "Chungmuro (Line 4)", to: "Myeongdong" },
+          { id: "d1-09-1", mode: "Subway", from: "Jongno 3-ga (Line 3, masuk Exit 4 / 6)", to: "Chungmuro (tukar ke Line 4)" },
+          { id: "d1-09-2", mode: "Subway", from: "Chungmuro (Line 4)", to: "Myeongdong (keluar Exit terdekat hotel)" },
         ],
         fee: null,
       },
@@ -102,8 +102,8 @@ export const ITINERARY = [
         id: "d2-02",
         type: 'transport',
         legs: [
-          { id: "d2-02-1", mode: "Subway", from: "Myeongdong (Line 4)", to: "Dongdaemun" },
-          { id: "d2-02-2", mode: "Subway", from: "Dongdaemun (Line 1)", to: "Cheongnyangni" },
+          { id: "d2-02-1", mode: "Subway", from: "Myeongdong (Line 4, masuk Exit terdekat hotel)", to: "Dongdaemun (tukar ke Line 1)" },
+          { id: "d2-02-2", mode: "Subway", from: "Dongdaemun (Line 1)", to: "Cheongnyangni (tak keluar, ikut papan tanda ITX)" },
         ],
         fee: null,
       },
@@ -168,8 +168,8 @@ export const ITINERARY = [
         id: "d2-10",
         type: 'transport',
         legs: [
-          { id: "d2-10-1", mode: "Subway", from: "Cheongnyangni (Line 1)", to: "Dongdaemun" },
-          { id: "d2-10-2", mode: "Subway", from: "Dongdaemun (Line 4)", to: "Dongdaemun History & Culture Park" },
+          { id: "d2-10-1", mode: "Subway", from: "Cheongnyangni (Line 1)", to: "Dongdaemun (tukar ke Line 4)" },
+          { id: "d2-10-2", mode: "Subway", from: "Dongdaemun (Line 4)", to: "Dongdaemun History & Culture Park (keluar Exit ?, semak)" },
         ],
         fee: null,
       },
@@ -185,7 +185,7 @@ export const ITINERARY = [
         id: "d2-12",
         type: 'transport',
         legs: [
-          { id: "d2-12-1", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 4)", to: "Myeongdong" },
+          { id: "d2-12-1", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 4, masuk Exit ?, semak)", to: "Myeongdong (keluar Exit terdekat hotel)" },
         ],
         fee: null,
       },
@@ -247,9 +247,9 @@ export const ITINERARY = [
         id: "d3-06",
         type: 'transport',
         legs: [
-          { id: "d3-06-1", mode: "Subway", from: "Myeongdong (Line 4)", to: "Chungmuro" },
-          { id: "d3-06-2", mode: "Subway", from: "Chungmuro (Line 3)", to: "Gyodae" },
-          { id: "d3-06-3", mode: "Subway", from: "Gyodae (Line 2)", to: "Gangnam / Yeoksam" },
+          { id: "d3-06-1", mode: "Subway", from: "Myeongdong (Line 4, masuk Exit terdekat hotel)", to: "Chungmuro (tukar ke Line 3)" },
+          { id: "d3-06-2", mode: "Subway", from: "Chungmuro (Line 3)", to: "Gyodae (tukar ke Line 2)" },
+          { id: "d3-06-3", mode: "Subway", from: "Gyodae (Line 2)", to: "Yeoksam (keluar Exit 6)" },
         ],
         fee: null,
       },
@@ -265,7 +265,7 @@ export const ITINERARY = [
         id: "d3-08",
         type: 'transport',
         legs: [
-          { id: "d3-08-1", mode: "Subway", from: "Gangnam (Line 2)", to: "Dongdaemun History & Culture Park (Exit 13)" },
+          { id: "d3-08-1", mode: "Subway", from: "Yeoksam (Line 2, masuk Exit 6)", to: "Dongdaemun History & Culture Park (keluar Exit 14)" },
         ],
         fee: null,
       },
@@ -281,7 +281,7 @@ export const ITINERARY = [
         id: "d3-10",
         type: 'transport',
         legs: [
-          { id: "d3-10-1", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 4)", to: "Myeongdong" },
+          { id: "d3-10-1", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 4, masuk Exit 14)", to: "Myeongdong (keluar Exit terdekat hotel)" },
         ],
         fee: null,
       },
@@ -295,8 +295,8 @@ export const ITINERARY = [
         id: "d4-01",
         type: 'transport',
         legs: [
-          { id: "d4-01-1", mode: "Subway", from: "Myeongdong (Line 4)", to: "Chungmuro" },
-          { id: "d4-01-2", mode: "Subway", from: "Chungmuro (Line 3)", to: "Gyeongbokgung" },
+          { id: "d4-01-1", mode: "Subway", from: "Myeongdong (Line 4, masuk Exit terdekat hotel)", to: "Chungmuro (tukar ke Line 3)" },
+          { id: "d4-01-2", mode: "Subway", from: "Chungmuro (Line 3)", to: "Gyeongbokgung (keluar Exit 5)" },
         ],
         fee: null,
       },
@@ -320,7 +320,7 @@ export const ITINERARY = [
         id: "d4-04",
         type: 'transport',
         legs: [
-          { id: "d4-04-1", mode: "Subway", from: "Gyeongbokgung (Line 3)", to: "Anguk" },
+          { id: "d4-04-1", mode: "Subway", from: "Gyeongbokgung (Line 3, masuk Exit 2, semak)", to: "Anguk (keluar Exit 2)" },
         ],
         fee: null,
       },
@@ -336,8 +336,8 @@ export const ITINERARY = [
         id: "d4-06",
         type: 'transport',
         legs: [
-          { id: "d4-06-1", mode: "Subway", from: "Anguk (Line 3)", to: "Chungmuro" },
-          { id: "d4-06-2", mode: "Subway", from: "Chungmuro (Line 4)", to: "Hyehwa" },
+          { id: "d4-06-1", mode: "Subway", from: "Anguk (Line 3, masuk Exit 2)", to: "Chungmuro (tukar ke Line 4)" },
+          { id: "d4-06-2", mode: "Subway", from: "Chungmuro (Line 4)", to: "Hyehwa (keluar Exit 2)" },
         ],
         fee: null,
       },
@@ -353,9 +353,9 @@ export const ITINERARY = [
         id: "d4-08",
         type: 'transport',
         legs: [
-          { id: "d4-08-1", mode: "Subway", from: "Hyehwa (Line 4)", to: "Dongdaemun History & Culture Park" },
-          { id: "d4-08-2", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 2)", to: "Konkuk Univ." },
-          { id: "d4-08-3", mode: "Subway", from: "Konkuk Univ. (Line 7)", to: "Jayang" },
+          { id: "d4-08-1", mode: "Subway", from: "Hyehwa (Line 4, masuk Exit 2)", to: "Dongdaemun History & Culture Park (tukar ke Line 2)" },
+          { id: "d4-08-2", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 2)", to: "Konkuk Univ. (tukar ke Line 7)" },
+          { id: "d4-08-3", mode: "Subway", from: "Konkuk Univ. (Line 7)", to: "Jayang (keluar Exit 2)" },
         ],
         fee: null,
       },
@@ -371,8 +371,8 @@ export const ITINERARY = [
         id: "d4-10",
         type: 'transport',
         legs: [
-          { id: "d4-10-1", mode: "Subway", from: "Jayang (Line 7)", to: "Konkuk Univ." },
-          { id: "d4-10-2", mode: "Subway", from: "Konkuk Univ. (Line 2)", to: "City Hall (Exit 5)" },
+          { id: "d4-10-1", mode: "Subway", from: "Jayang (Line 7, masuk Exit 2)", to: "Konkuk Univ. (tukar ke Line 2)" },
+          { id: "d4-10-2", mode: "Subway", from: "Konkuk Univ. (Line 2)", to: "City Hall (keluar Exit 5)" },
         ],
         fee: null,
       },
@@ -402,7 +402,7 @@ export const ITINERARY = [
         id: "d5-02",
         type: 'transport',
         legs: [
-          { id: "d5-02-1", mode: "Subway", from: "Euljiro 1-ga (Line 2, arah Wangsimni)", to: "Seongsu" },
+          { id: "d5-02-1", mode: "Subway", from: "Euljiro 1-ga (Line 2, arah Wangsimni, masuk Exit 5 / 6)", to: "Seongsu (keluar Exit 4)" },
         ],
         fee: null,
       },
@@ -426,7 +426,7 @@ export const ITINERARY = [
         id: "d5-05",
         type: 'transport',
         legs: [
-          { id: "d5-05-1", mode: "Subway", from: "Seongsu (Line 2, arah Jamsil)", to: "Samseong" },
+          { id: "d5-05-1", mode: "Subway", from: "Seongsu (Line 2, arah Jamsil, masuk Exit 4)", to: "Samseong (keluar Exit 6, terus ke COEX)" },
         ],
         fee: null,
       },
@@ -442,7 +442,7 @@ export const ITINERARY = [
         id: "d5-07",
         type: 'transport',
         legs: [
-          { id: "d5-07-1", mode: "Subway", from: "Samseong (Line 2)", to: "Hapjeong" },
+          { id: "d5-07-1", mode: "Subway", from: "Samseong (Line 2, masuk Exit 6)", to: "Hapjeong (keluar Exit ?, semak)" },
         ],
         fee: null,
       },
@@ -458,7 +458,7 @@ export const ITINERARY = [
         id: "d5-09",
         type: 'transport',
         legs: [
-          { id: "d5-09-1", mode: "Subway", from: "Hapjeong (Line 2)", to: "Euljiro 1-ga" },
+          { id: "d5-09-1", mode: "Subway", from: "Hapjeong (Line 2, masuk Exit ?, semak)", to: "Euljiro 1-ga (keluar Exit 7 ke Lotte, semak)" },
         ],
         fee: null,
       },

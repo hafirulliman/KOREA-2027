@@ -19,6 +19,7 @@ import {
   setMigrationRecord,
   mergeLocalIntoTree,
 } from './tripTree.js'
+import { PATCHES, patchItinerary, patchTree } from './itineraryPatches.js'
 
 // One hook for all trip data. Pages get the same values and setters as before
 // (setX(newValue) or setX(prev => newValue)), wherever the data is stored.
@@ -44,6 +45,15 @@ function useLocalStore() {
     if (localStorage.getItem('korea2027.itineraryVersion') === ITINERARY_VERSION) return
     setItinerary(SEED_ITINERARY)
     localStorage.setItem('korea2027.itineraryVersion', ITINERARY_VERSION)
+  }, [setItinerary])
+
+  // Small text corrections (itineraryPatches.js), once each.
+  useEffect(() => {
+    const done = JSON.parse(localStorage.getItem('korea2027.patches') || '[]')
+    const todo = PATCHES.filter((p) => !done.includes(p.id))
+    if (todo.length === 0) return
+    setItinerary((prev) => todo.reduce((it, p) => patchItinerary(p, it), prev))
+    localStorage.setItem('korea2027.patches', JSON.stringify([...done, ...todo.map((p) => p.id)]))
   }, [setItinerary])
 
   return {
@@ -142,6 +152,24 @@ function useFirebaseStore() {
       itineraryImport.current = false
       setWriteError(e.message)
     })
+  }, [tree])
+
+  // 6. Small text corrections (itineraryPatches.js): change only the listed
+  //    transport rides, once each, and only if they were not edited meanwhile.
+  const patching = useRef(new Set())
+  useEffect(() => {
+    if (!tree?.meta) return
+    for (const patch of PATCHES) {
+      if (tree.meta.patches?.[patch.id] || patching.current.has(patch.id)) continue
+      patching.current.add(patch.id)
+      runTransaction(ref(db, 'trip'), (current) => {
+        if (!current?.meta || current.meta.patches?.[patch.id]) return // already done: change nothing
+        return patchTree(patch, current)
+      }).catch((e) => {
+        patching.current.delete(patch.id)
+        setWriteError(e.message)
+      })
+    }
   }, [tree])
 
   // Save one part of the data: work out exactly what changed and send only that.
