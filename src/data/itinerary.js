@@ -1,8 +1,8 @@
 // Trip itinerary for 13–17 Jan 2027 (imported from korea-2027-itinerary.json;
-// walking rides left out).
+// walking rides left out; Day 1 airport ride changed to Limousine Bus 6701).
 // Used when the shared trip is first set up, and once to replace the old itinerary.
 // Change ITINERARY_VERSION only if this list should replace the trip's itinerary again.
-export const ITINERARY_VERSION = 'korea-2027-itinerary-v3'
+export const ITINERARY_VERSION = 'korea-2027-itinerary-v4'
 
 const KRW = (amount) => ({ amount, currency: 'KRW', category: 'Transport' })
 
@@ -25,8 +25,7 @@ export const ITINERARY = [
         id: "d1-02",
         type: 'transport',
         legs: [
-          { id: "d1-02-1", mode: "Train", from: "Incheon Airport (AREX all-stop)", to: "Seoul Station" },
-          { id: "d1-02-2", mode: "Subway", from: "Seoul Station (Line 4)", to: "Myeongdong Station" },
+          { id: "d1-02-1", mode: "Bus", from: "Incheon Airport (Airport Limousine Bus 6701)", to: "Myeongdong" },
         ],
         fee: null,
       },
