@@ -1,7 +1,8 @@
-// Trip itinerary for 13–17 Jan 2027 (imported from korea-2027-itinerary.json).
+// Trip itinerary for 13–17 Jan 2027 (imported from korea-2027-itinerary.json;
+// walking, taxi and ferry rides left out).
 // Used when the shared trip is first set up, and once to replace the old itinerary.
 // Change ITINERARY_VERSION only if this list should replace the trip's itinerary again.
-export const ITINERARY_VERSION = 'korea-2027-itinerary-v1'
+export const ITINERARY_VERSION = 'korea-2027-itinerary-v2'
 
 const KRW = (amount) => ({ amount, currency: 'KRW', category: 'Transport' })
 
@@ -28,7 +29,6 @@ export const ITINERARY = [
           { id: "d1-02-2", mode: "Subway", from: "Seoul Station (Line 4)", to: "Myeongdong Station" },
         ],
         fee: null,
-        notes: "Atau airport limousine bus ke Myeongdong. Semak nombor bas di airport.",
       },
       {
         id: "d1-03",
@@ -52,15 +52,6 @@ export const ITINERARY = [
       },
       {
         id: "d1-05",
-        type: 'transport',
-        legs: [
-          { id: "d1-05-1", mode: "Walk", from: "Myeongdong", to: "Namdaemun Market" },
-        ],
-        fee: null,
-        notes: "Jalan kaki ~15 min, atau Line 4 satu stesen ke Hoehyeon (Exit 5).",
-      },
-      {
-        id: "d1-06",
         name: "Namdaemun Market",
         koreanName: "남대문시장",
         address: "서울 중구 남대문시장4길 21",
@@ -70,16 +61,7 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d1-07",
-        type: 'transport',
-        legs: [
-          { id: "d1-07-1", mode: "Walk", from: "Namdaemun Market", to: "Deoksugung" },
-        ],
-        fee: null,
-        notes: "Jalan kaki ~10–15 min.",
-      },
-      {
-        id: "d1-08",
+        id: "d1-06",
         name: "Deoksugung + Stone Wall Road",
         koreanName: "덕수궁 · 덕수궁 돌담길",
         address: "서울 중구 세종대로 99",
@@ -89,16 +71,7 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d1-09",
-        type: 'transport',
-        legs: [
-          { id: "d1-09-1", mode: "Walk", from: "Deoksugung", to: "Cheonggye Plaza" },
-        ],
-        fee: null,
-        notes: "Jalan kaki ~10 min.",
-      },
-      {
-        id: "d1-10",
+        id: "d1-07",
         name: "Cheonggyecheon Stream",
         koreanName: "청계천",
         address: "서울 종로구 청계광장",
@@ -108,16 +81,7 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d1-11",
-        type: 'transport',
-        legs: [
-          { id: "d1-11-1", mode: "Walk", from: "Cheonggyecheon (Jongno 3-ga)", to: "Ikseon-dong" },
-        ],
-        fee: null,
-        notes: "Jalan kaki 5–10 min.",
-      },
-      {
-        id: "d1-12",
+        id: "d1-08",
         name: "Jayeondo Salt Bread (Ikseon-dong)",
         koreanName: "자연도소금빵 익선",
         address: "서울 종로구 수표로28길 21-17",
@@ -127,14 +91,13 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d1-13",
+        id: "d1-09",
         type: 'transport',
         legs: [
-          { id: "d1-13-1", mode: "Subway", from: "Jongno 3-ga (Line 3)", to: "Chungmuro" },
-          { id: "d1-13-2", mode: "Subway", from: "Chungmuro (Line 4)", to: "Myeongdong" },
+          { id: "d1-09-1", mode: "Subway", from: "Jongno 3-ga (Line 3)", to: "Chungmuro" },
+          { id: "d1-09-2", mode: "Subway", from: "Chungmuro (Line 4)", to: "Myeongdong" },
         ],
         fee: null,
-        notes: "~15 min. Balik hotel, rehat awal. Tak ada dinner.",
       },
     ],
   },
@@ -160,7 +123,6 @@ export const ITINERARY = [
           { id: "d2-02-2", mode: "Subway", from: "Dongdaemun (Line 1)", to: "Cheongnyangni" },
         ],
         fee: null,
-        notes: "~30 min.",
       },
       {
         id: "d2-03",
@@ -169,19 +131,9 @@ export const ITINERARY = [
           { id: "d2-03-1", mode: "Train", from: "Cheongnyangni (ITX-Cheongchun 9:10 AM)", to: "Gapyeong Station (9:49 AM)" },
         ],
         fee: KRW(5700),
-        notes: "Tiket dah book.",
       },
       {
         id: "d2-04",
-        type: 'transport',
-        legs: [
-          { id: "d2-04-1", mode: "Taxi", from: "Gapyeong Station", to: "Nami Island Wharf" },
-        ],
-        fee: KRW(6000),
-        notes: "Teksi 5–10 min (~₩5,000–6,000), atau bas 10-4 (jarang).",
-      },
-      {
-        id: "d2-05",
         name: "Nami Island",
         koreanName: "남이섬",
         address: "경기 가평군 가평읍 북한강변로 1024 (Gapyeong Wharf)",
@@ -191,7 +143,7 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d2-06",
+        id: "d2-05",
         name: "Asian Family Restaurant Dongmoon",
         koreanName: "동문 (남이섬)",
         address: "남이섬 안",
@@ -201,7 +153,7 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d2-07",
+        id: "d2-06",
         name: "Nami Island (sambung)",
         koreanName: "남이섬",
         address: "남이섬",
@@ -211,36 +163,24 @@ export const ITINERARY = [
         visited: false,
       },
       {
+        id: "d2-07",
+        type: 'transport',
+        legs: [
+          { id: "d2-07-1", mode: "Train", from: "Gapyeong Station (ITX 5:15 PM)", to: "Cheongnyangni" },
+        ],
+        fee: KRW(5700),
+      },
+      {
         id: "d2-08",
         type: 'transport',
         legs: [
-          { id: "d2-08-1", mode: "Ferry", from: "Nami Island", to: "Gapyeong Wharf" },
-          { id: "d2-08-2", mode: "Taxi", from: "Gapyeong Wharf", to: "Gapyeong Station" },
+          { id: "d2-08-1", mode: "Subway", from: "Cheongnyangni (Line 1)", to: "Dongdaemun" },
+          { id: "d2-08-2", mode: "Subway", from: "Dongdaemun (Line 4)", to: "Dongdaemun History & Culture Park" },
         ],
-        fee: KRW(6000),
-        notes: "Feri 4:30 PM. Guna Kakao T kalau barisan teksi panjang.",
+        fee: null,
       },
       {
         id: "d2-09",
-        type: 'transport',
-        legs: [
-          { id: "d2-09-1", mode: "Train", from: "Gapyeong Station (ITX 5:15 PM)", to: "Cheongnyangni" },
-        ],
-        fee: KRW(5700),
-        notes: "Sampai ~5:55 PM. Duduk sebelah kiri untuk tengok langit senja.",
-      },
-      {
-        id: "d2-10",
-        type: 'transport',
-        legs: [
-          { id: "d2-10-1", mode: "Subway", from: "Cheongnyangni (Line 1)", to: "Dongdaemun" },
-          { id: "d2-10-2", mode: "Subway", from: "Dongdaemun (Line 4)", to: "Dongdaemun History & Culture Park" },
-        ],
-        fee: null,
-        notes: "Lepas tu jalan ~10 min. Atau teksi 10–15 min.",
-      },
-      {
-        id: "d2-11",
         name: "Nyunyu Dongdaemun",
         koreanName: "뉴뉴 동대문점",
         address: "서울 중구 마장로 34",
@@ -250,16 +190,15 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d2-12",
+        id: "d2-10",
         type: 'transport',
         legs: [
-          { id: "d2-12-1", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 4)", to: "Myeongdong" },
+          { id: "d2-10-1", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 4)", to: "Myeongdong" },
         ],
         fee: null,
-        notes: "2 stesen.",
       },
       {
-        id: "d2-13",
+        id: "d2-11",
         name: "Busan Jib Myeongdong",
         koreanName: "부산집 명동",
         address: "서울 중구 명동8길 11-4",
@@ -301,7 +240,6 @@ export const ITINERARY = [
           { id: "d3-03-1", mode: "Bus", from: "Myeongdong (Klook tour bus)", to: "Elysian Gangchon" },
         ],
         fee: null,
-        notes: "Termasuk dalam tour Klook.",
       },
       {
         id: "d3-04",
@@ -320,7 +258,6 @@ export const ITINERARY = [
           { id: "d3-05-1", mode: "Bus", from: "Elysian Gangchon (Klook tour bus)", to: "Myeongdong" },
         ],
         fee: null,
-        notes: "Sampai ~6:00 PM. Mandi, tukar baju.",
       },
       {
         id: "d3-06",
@@ -331,7 +268,6 @@ export const ITINERARY = [
           { id: "d3-06-3", mode: "Subway", from: "Gyodae (Line 2)", to: "Gangnam / Yeoksam" },
         ],
         fee: null,
-        notes: "~35 min. Gerak 6:40 PM.",
       },
       {
         id: "d3-07",
@@ -350,7 +286,6 @@ export const ITINERARY = [
           { id: "d3-08-1", mode: "Subway", from: "Gangnam (Line 2)", to: "Dongdaemun History & Culture Park (Exit 13)" },
         ],
         fee: null,
-        notes: "~35 min, terus tanpa tukar line.",
       },
       {
         id: "d3-09",
@@ -369,7 +304,6 @@ export const ITINERARY = [
           { id: "d3-10-1", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 4)", to: "Myeongdong" },
         ],
         fee: null,
-        notes: "2 stesen, sebelum train terakhir. Atau teksi ~10 min.",
       },
     ],
   },
@@ -385,7 +319,6 @@ export const ITINERARY = [
           { id: "d4-01-2", mode: "Subway", from: "Chungmuro (Line 3)", to: "Gyeongbokgung" },
         ],
         fee: null,
-        notes: "~20 min. Gerak 8:00 AM.",
       },
       {
         id: "d4-02",
@@ -399,15 +332,6 @@ export const ITINERARY = [
       },
       {
         id: "d4-03",
-        type: 'transport',
-        legs: [
-          { id: "d4-03-1", mode: "Walk", from: "Gyeongbokgung (west gate)", to: "Iftar" },
-        ],
-        fee: null,
-        notes: "Jalan kaki ~10 min.",
-      },
-      {
-        id: "d4-04",
         name: "Iftar",
         koreanName: "이프타르",
         address: "서울 종로구 자하문로1길 50-1",
@@ -417,16 +341,15 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d4-05",
+        id: "d4-04",
         type: 'transport',
         legs: [
-          { id: "d4-05-1", mode: "Subway", from: "Gyeongbokgung (Line 3)", to: "Anguk" },
+          { id: "d4-04-1", mode: "Subway", from: "Gyeongbokgung (Line 3)", to: "Anguk" },
         ],
         fee: null,
-        notes: "1 stesen, atau jalan kaki ~20 min.",
       },
       {
-        id: "d4-06",
+        id: "d4-05",
         name: "Bukchon Hanok Village",
         koreanName: "북촌한옥마을",
         address: "서울 종로구 계동길 37",
@@ -436,17 +359,16 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d4-07",
+        id: "d4-06",
         type: 'transport',
         legs: [
-          { id: "d4-07-1", mode: "Subway", from: "Anguk (Line 3)", to: "Chungmuro" },
-          { id: "d4-07-2", mode: "Subway", from: "Chungmuro (Line 4)", to: "Hyehwa" },
+          { id: "d4-06-1", mode: "Subway", from: "Anguk (Line 3)", to: "Chungmuro" },
+          { id: "d4-06-2", mode: "Subway", from: "Chungmuro (Line 4)", to: "Hyehwa" },
         ],
         fee: null,
-        notes: "~25 min.",
       },
       {
-        id: "d4-08",
+        id: "d4-07",
         name: "Ihwa Mural Village",
         koreanName: "이화벽화마을",
         address: "서울 종로구 이화동",
@@ -456,18 +378,17 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d4-09",
+        id: "d4-08",
         type: 'transport',
         legs: [
-          { id: "d4-09-1", mode: "Subway", from: "Hyehwa (Line 4)", to: "Dongdaemun History & Culture Park" },
-          { id: "d4-09-2", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 2)", to: "Konkuk Univ." },
-          { id: "d4-09-3", mode: "Subway", from: "Konkuk Univ. (Line 7)", to: "Jayang" },
+          { id: "d4-08-1", mode: "Subway", from: "Hyehwa (Line 4)", to: "Dongdaemun History & Culture Park" },
+          { id: "d4-08-2", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 2)", to: "Konkuk Univ." },
+          { id: "d4-08-3", mode: "Subway", from: "Konkuk Univ. (Line 7)", to: "Jayang" },
         ],
         fee: null,
-        notes: "~40 min.",
       },
       {
-        id: "d4-10",
+        id: "d4-09",
         name: "Ttukseom Hangang Park",
         koreanName: "뚝섬한강공원",
         address: "서울 광진구 자양동",
@@ -477,17 +398,16 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d4-11",
+        id: "d4-10",
         type: 'transport',
         legs: [
-          { id: "d4-11-1", mode: "Subway", from: "Jayang (Line 7)", to: "Konkuk Univ." },
-          { id: "d4-11-2", mode: "Subway", from: "Konkuk Univ. (Line 2)", to: "City Hall (Exit 5)" },
+          { id: "d4-10-1", mode: "Subway", from: "Jayang (Line 7)", to: "Konkuk Univ." },
+          { id: "d4-10-2", mode: "Subway", from: "Konkuk Univ. (Line 2)", to: "City Hall (Exit 5)" },
         ],
         fee: null,
-        notes: "~40 min.",
       },
       {
-        id: "d4-12",
+        id: "d4-11",
         name: "Seoul Plaza Ice Rink",
         koreanName: "서울광장 스케이트장",
         address: "서울 중구 세종대로 110",
@@ -495,15 +415,6 @@ export const ITINERARY = [
         endTime: "20:15",
         notes: "₩1,000 sejam, termasuk skate & helmet. Bawa glove. Buka sampai 12:30 AM hari Sabtu. Tak ada dinner.",
         visited: false,
-      },
-      {
-        id: "d4-13",
-        type: 'transport',
-        legs: [
-          { id: "d4-13-1", mode: "Walk", from: "Seoul Plaza", to: "Myeongdong" },
-        ],
-        fee: null,
-        notes: "Jalan kaki ~15 min.",
       },
     ],
   },
@@ -528,7 +439,6 @@ export const ITINERARY = [
           { id: "d5-02-1", mode: "Subway", from: "Euljiro 1-ga (Line 2, arah Wangsimni)", to: "Seongsu" },
         ],
         fee: null,
-        notes: "~25 min.",
       },
       {
         id: "d5-03",
@@ -557,7 +467,6 @@ export const ITINERARY = [
           { id: "d5-05-1", mode: "Subway", from: "Seongsu (Line 2, arah Jamsil)", to: "Samseong" },
         ],
         fee: null,
-        notes: "~15 min. Masuk COEX terus dari stesen.",
       },
       {
         id: "d5-06",
@@ -576,7 +485,6 @@ export const ITINERARY = [
           { id: "d5-07-1", mode: "Subway", from: "Samseong (Line 2)", to: "Hapjeong" },
         ],
         fee: null,
-        notes: "~45 min, terus tanpa tukar line.",
       },
       {
         id: "d5-08",
@@ -595,7 +503,6 @@ export const ITINERARY = [
           { id: "d5-09-1", mode: "Subway", from: "Hapjeong (Line 2)", to: "Euljiro 1-ga" },
         ],
         fee: null,
-        notes: "~20 min, lepas tu jalan kaki ke Myeongdong.",
       },
       {
         id: "d5-10",
