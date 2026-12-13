@@ -7,6 +7,9 @@ export const TRIP = {
 
 export const EXPENSE_CATEGORIES = ['Food', 'Transport', 'Shopping', 'Accommodation', 'Attractions', 'Other']
 
+// Categories for a place's fee in the itinerary (transport has its own fee).
+export const PLACE_FEE_CATEGORIES = ['Food', 'Shopping', 'Attractions', 'Other']
+
 // The trip itinerary (13–17 Jan 2027) lives in itinerary.js.
 export { ITINERARY as SEED_ITINERARY, ITINERARY_VERSION } from './itinerary.js'
 

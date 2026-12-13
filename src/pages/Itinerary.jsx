@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Pencil, Trash2, Bus, Navigation, Clock, MapPin, StickyNote, Check, Ticket } from 'lucide-react'
-import { TRIP, EXPENSE_CATEGORIES } from '../data/trip.js'
+import { TRIP, PLACE_FEE_CATEGORIES } from '../data/trip.js'
 import { addDays, formatDate, formatTimeRange, formatMoney, CURRENCIES } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
@@ -19,7 +19,7 @@ function ActivityForm({ initial, initialDay, onSave, onCancel }) {
   const [fee, setFee] = useState({
     amount: initial?.fee?.amount ? String(initial.fee.amount) : '',
     currency: initial?.fee?.currency || 'KRW',
-    category: initial?.fee?.category || 'Attractions',
+    category: PLACE_FEE_CATEGORIES.includes(initial?.fee?.category) ? initial.fee.category : initial?.fee ? 'Other' : 'Attractions',
   })
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
@@ -94,7 +94,7 @@ function ActivityForm({ initial, initialDay, onSave, onCancel }) {
           onChange={(e) => setFee({ ...fee, category: e.target.value })}
           aria-label="Fee category"
         >
-          {EXPENSE_CATEGORIES.map((c) => (
+          {PLACE_FEE_CATEGORIES.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
