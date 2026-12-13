@@ -3,7 +3,7 @@ import { Plus, Pencil, Trash2, Receipt, Ticket, Bus } from 'lucide-react'
 import { EXPENSE_CATEGORIES, TRIP } from '../data/trip.js'
 import { CURRENCIES, formatMoney, formatDate, todayIso } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
-import { allExpenses, totalsByCurrency, breakdown } from '../lib/budget.js'
+import { allExpenses, totalsByCurrency, breakdown, transportByMode } from '../lib/budget.js'
 import { changedFields } from '../lib/tripTree.js'
 import { Card, Button, IconButton, Field, Sheet, Segmented, ProgressBar, inputClass } from '../components/ui.jsx'
 
@@ -113,11 +113,15 @@ function BudgetForm({ currency, initial, onSave, onCancel }) {
 export default function Budget({ expenses, setExpenses, itinerary, onOpenDay, budgets, setBudgets, currency, setCurrency }) {
   const [editing, setEditing] = useState(null) // null | { expense? }
   const [editingBudget, setEditingBudget] = useState(false)
+  const [transportTab, setTransportTab] = useState('All') // All | a mode | Mixed
 
   // Manual expenses + fees entered in the itinerary
   const everything = allExpenses(expenses, itinerary)
   const totals = totalsByCurrency(everything)
   const parts = breakdown(everything, currency)
+  const modes = transportByMode(everything, currency)
+  const tripCount = modes.reduce((n, m) => n + m.count, 0)
+  const tab = modes.find((m) => m.mode === transportTab) || { mode: 'All', total: parts.transport, count: tripCount }
 
   const budget = Number(budgets[currency]) || 0
   const spent = totals[currency]
@@ -222,6 +226,36 @@ export default function Budget({ expenses, setExpenses, itinerary, onOpenDay, bu
             </span>
             <span className="font-semibold text-sky-900">{formatMoney(parts.transport, currency)}</span>
           </div>
+          {modes.length > 0 && (
+            <div className="-mx-2 rounded-lg border border-sky-100 px-2 py-2">
+              <div role="tablist" aria-label="Transport fees by mode" className="flex flex-wrap gap-1.5">
+                {['All', ...modes.map((m) => m.mode)].map((m) => {
+                  const active = m === tab.mode
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setTransportTab(m)}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                        active ? 'bg-sky-600 text-white' : 'bg-sky-50 text-sky-800 hover:bg-sky-100'
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-3 text-sm" role="tabpanel">
+                <span className="text-slate-600">
+                  {tab.mode === 'All' ? 'All transport' : tab.mode} · {tab.count} {tab.count === 1 ? 'trip' : 'trips'}
+                </span>
+                <span className="font-semibold text-sky-900">{formatMoney(tab.total, currency)}</span>
+              </div>
+              {tab.mode === 'Mixed' && <p className="mt-1 text-xs text-slate-500">Transport cards with more than one mode (one fee for all rides).</p>}
+            </div>
+          )}
         </div>
       </Card>
 
