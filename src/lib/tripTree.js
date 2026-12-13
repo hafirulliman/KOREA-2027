@@ -34,9 +34,10 @@ function clean(value) {
 // ---------- items ----------
 
 // Older saved data had a Description field: move it into Notes.
+// Older data: Description moves into Notes; Korean name and address are no longer used.
 function normalizeItem(item) {
-  if (!('description' in item)) return item
-  const { description, ...rest } = item
+  if (!('description' in item) && !('koreanName' in item) && !('address' in item)) return item
+  const { description, koreanName, address, ...rest } = item
   return description ? { ...rest, notes: [description, rest.notes].filter(Boolean).join('\n') } : rest
 }
 

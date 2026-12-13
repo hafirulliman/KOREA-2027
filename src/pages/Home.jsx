@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, MapPin, Navigation, ChevronRight, PartyPopper } from 'lucide-react'
+import { CalendarDays, Clock, Navigation, ChevronRight, PartyPopper } from 'lucide-react'
 import { TRIP } from '../data/trip.js'
 import { formatDate, formatMoney, daysUntil, formatTimeRange } from '../lib/format.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
@@ -97,7 +97,6 @@ export default function Home({ itinerary, expenses, budgets, onOpenDay, onGo }) 
         {next ? (
           <>
             <h3 className="mt-1 text-lg font-bold">{next.name}</h3>
-            {next.koreanName && <p className="text-sm text-slate-500">{next.koreanName}</p>}
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
               <span>
                 Day {next.day}
@@ -109,11 +108,6 @@ export default function Home({ itinerary, expenses, budgets, onOpenDay, onGo }) 
                 </span>
               )}
             </div>
-            {next.address && (
-              <p className="mt-1 flex items-center gap-1 text-sm text-slate-600">
-                <MapPin size={14} /> {next.address}
-              </p>
-            )}
             <div className="mt-4 grid grid-cols-2 gap-3">
               <LinkButton href={naverMapUrl(placeQuery(next))}>
                 <Navigation size={16} /> Naver Map

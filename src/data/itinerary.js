@@ -1,5 +1,5 @@
 // Trip itinerary for 13–17 Jan 2027 (imported from korea-2027-itinerary.json;
-// walking rides left out; Day 1 airport ride changed to Limousine Bus 6701).
+// walking rides, Korean names and addresses left out; Day 1 airport ride changed to Limousine Bus 6701).
 // Used when the shared trip is first set up, and once to replace the old itinerary.
 // Change ITINERARY_VERSION only if this list should replace the trip's itinerary again.
 export const ITINERARY_VERSION = 'korea-2027-itinerary-v4'
@@ -14,8 +14,6 @@ export const ITINERARY = [
       {
         id: "d1-01",
         name: "Incheon International Airport",
-        koreanName: "인천국제공항",
-        address: "인천 중구 공항로 272",
         time: "06:20",
         endTime: "08:30",
         notes: "Imigresen + ambil bagasi. Beli/top-up T-money di convenience store.",
@@ -32,8 +30,6 @@ export const ITINERARY = [
       {
         id: "d1-03",
         name: "Dadu House Myeongdong",
-        koreanName: "",
-        address: "서울 중구 명동",
         time: "10:30",
         endTime: "11:45",
         notes: "Simpan beg dan rehat sekejap.",
@@ -42,8 +38,6 @@ export const ITINERARY = [
       {
         id: "d1-04",
         name: "BSJ Chicken Myeongdong",
-        koreanName: "",
-        address: "서울 중구 명동",
         time: "12:00",
         endTime: "13:15",
         notes: "Lunch ayam goreng halal. Semak lokasi tepat dan waktu buka di Naver Map.",
@@ -52,8 +46,6 @@ export const ITINERARY = [
       {
         id: "d1-05",
         name: "Namdaemun Market",
-        koreanName: "남대문시장",
-        address: "서울 중구 남대문시장4길 21",
         time: "13:30",
         endTime: "14:45",
         notes: "Souvenir dan barang murah. Kebanyakan kedai tutup sekitar 5 PM.",
@@ -62,8 +54,6 @@ export const ITINERARY = [
       {
         id: "d1-06",
         name: "Deoksugung + Stone Wall Road",
-        koreanName: "덕수궁 · 덕수궁 돌담길",
-        address: "서울 중구 세종대로 99",
         time: "15:00",
         endTime: "16:15",
         notes: "Istana kecil dekat City Hall, jalan kaki di Stone Wall Road.",
@@ -72,8 +62,6 @@ export const ITINERARY = [
       {
         id: "d1-07",
         name: "Cheonggyecheon Stream",
-        koreanName: "청계천",
-        address: "서울 종로구 청계광장",
         time: "16:30",
         endTime: "17:30",
         notes: "Mula dari Cheonggye Plaza, jalan ke timur. Sunset ~5:35 PM. Seoul Lantern Festival menyala 6–11 PM.",
@@ -82,8 +70,6 @@ export const ITINERARY = [
       {
         id: "d1-08",
         name: "Jayeondo Salt Bread (Ikseon-dong)",
-        koreanName: "자연도소금빵 익선",
-        address: "서울 종로구 수표로28길 21-17",
         time: "17:45",
         endTime: "18:15",
         notes: "Singgah 10–20 min. Roti panas keluar pukul 5:00 & 6:30 PM.",
@@ -107,8 +93,6 @@ export const ITINERARY = [
       {
         id: "d2-01",
         name: "Sarapan dekat hotel",
-        koreanName: "",
-        address: "서울 중구 명동",
         time: "07:45",
         endTime: "08:15",
         notes: "",
@@ -142,8 +126,6 @@ export const ITINERARY = [
       {
         id: "d2-05",
         name: "Nami Island",
-        koreanName: "남이섬",
-        address: "경기 가평군 가평읍 북한강변로 1024 (Gapyeong Wharf)",
         time: "10:20",
         endTime: "12:30",
         notes: "Tiket masuk termasuk feri (5 min). Metasequoia Lane, salji.",
@@ -152,8 +134,6 @@ export const ITINERARY = [
       {
         id: "d2-06",
         name: "Asian Family Restaurant Dongmoon",
-        koreanName: "동문 (남이섬)",
-        address: "남이섬 안",
         time: "12:30",
         endTime: "13:30",
         notes: "Lunch halal (KMF). Solat di surau belakang restoran.",
@@ -162,8 +142,6 @@ export const ITINERARY = [
       {
         id: "d2-07",
         name: "Nami Island (sambung)",
-        koreanName: "남이섬",
-        address: "남이섬",
         time: "13:30",
         endTime: "16:15",
         notes: "Jalan-jalan pusingan terakhir. Mula ke jeti 4:15 PM.",
@@ -198,8 +176,6 @@ export const ITINERARY = [
       {
         id: "d2-11",
         name: "Nyunyu Dongdaemun",
-        koreanName: "뉴뉴 동대문점",
-        address: "서울 중구 마장로 34",
         time: "18:30",
         endTime: "19:45",
         notes: "Aksesori harga borong. Buka 11 AM – 5 AM.",
@@ -216,8 +192,6 @@ export const ITINERARY = [
       {
         id: "d2-13",
         name: "Busan Jib Myeongdong",
-        koreanName: "부산집 명동",
-        address: "서울 중구 명동8길 11-4",
         time: "20:15",
         endTime: "21:30",
         notes: "Dinner halal (KMF-certified).",
@@ -232,8 +206,6 @@ export const ITINERARY = [
       {
         id: "d3-01",
         name: "Beli bekal di convenience store",
-        koreanName: "편의점",
-        address: "서울 중구 명동",
         time: "06:45",
         endTime: "07:00",
         notes: "Resort tak ada pilihan halal yang disahkan. Semak label.",
@@ -242,8 +214,6 @@ export const ITINERARY = [
       {
         id: "d3-02",
         name: "Klook meeting point (Myeongdong)",
-        koreanName: "",
-        address: "Ikut baucar Klook",
         time: "07:00",
         endTime: "07:15",
         notes: "Ikut lokasi dan masa pickup dalam baucar.",
@@ -260,8 +230,6 @@ export const ITINERARY = [
       {
         id: "d3-04",
         name: "Elysian Gangchon Ski Resort",
-        koreanName: "엘리시안 강촌",
-        address: "강원 춘천시 남산면",
         time: "09:30",
         endTime: "16:30",
         notes: "Ski / snowboard dan lesson.",
@@ -288,8 +256,6 @@ export const ITINERARY = [
       {
         id: "d3-07",
         name: "Yang Good BBQ",
-        koreanName: "양굿",
-        address: "서울 강남구 논현로95길 15",
         time: "19:15",
         endTime: "20:30",
         notes: "BBQ halal. Walk in (tak terima tempahan pelancong). Buka sampai 10 PM. Semak alamat terkini di Naver Map.",
@@ -306,8 +272,6 @@ export const ITINERARY = [
       {
         id: "d3-09",
         name: "SPAREX Jjimjilbang Goodmorning City",
-        koreanName: "스파렉스 굿모닝시티점",
-        address: "서울 중구 장충단로 247 굿모닝시티 지하3층",
         time: "21:30",
         endTime: "23:00",
         notes: "Buka 24 jam. Beli tiket night time (20:00–05:00). Bawa pakaian yang menutup aurat.",
@@ -339,8 +303,6 @@ export const ITINERARY = [
       {
         id: "d4-02",
         name: "Hanbok rental + Gyeongbokgung Palace",
-        koreanName: "경복궁",
-        address: "서울 종로구 사직로 161",
         time: "08:30",
         endTime: "11:30",
         notes: "Masuk free kalau pakai hanbok. Royal guard ceremony 10 AM. Winter: 9 AM – 5 PM, tutup Selasa.",
@@ -349,8 +311,6 @@ export const ITINERARY = [
       {
         id: "d4-03",
         name: "Iftar",
-        koreanName: "이프타르",
-        address: "서울 종로구 자하문로1길 50-1",
         time: "11:45",
         endTime: "12:45",
         notes: "Lunch halal (KMF) dalam hanok. Buka 11:30 AM – 7:30 PM.",
@@ -367,8 +327,6 @@ export const ITINERARY = [
       {
         id: "d4-05",
         name: "Bukchon Hanok Village",
-        koreanName: "북촌한옥마을",
-        address: "서울 종로구 계동길 37",
         time: "13:00",
         endTime: "14:15",
         notes: "Pelancong dibenarkan 10 AM – 5 PM. Senyap, kawasan kediaman.",
@@ -386,8 +344,6 @@ export const ITINERARY = [
       {
         id: "d4-07",
         name: "Ihwa Mural Village",
-        koreanName: "이화벽화마을",
-        address: "서울 종로구 이화동",
         time: "14:45",
         endTime: "15:45",
         notes: "Dari Hyehwa Exit 2, jalan mendaki 10–15 min.",
@@ -406,8 +362,6 @@ export const ITINERARY = [
       {
         id: "d4-09",
         name: "Ttukseom Hangang Park",
-        koreanName: "뚝섬한강공원",
-        address: "서울 광진구 자양동",
         time: "16:30",
         endTime: "17:50",
         notes: "Sunset tepi Sungai Han ~5:35 PM. Sebelah Jayang Station.",
@@ -425,8 +379,6 @@ export const ITINERARY = [
       {
         id: "d4-11",
         name: "Seoul Plaza Ice Rink",
-        koreanName: "서울광장 스케이트장",
-        address: "서울 중구 세종대로 110",
         time: "18:45",
         endTime: "20:15",
         notes: "₩1,000 sejam, termasuk skate & helmet. Bawa glove. Buka sampai 12:30 AM hari Sabtu. Tak ada dinner.",
@@ -441,8 +393,6 @@ export const ITINERARY = [
       {
         id: "d5-01",
         name: "Sarapan + kemas barang",
-        koreanName: "",
-        address: "서울 중구 명동",
         time: "09:00",
         endTime: "09:45",
         notes: "Check-out kalau perlu, tinggalkan beg di hotel.",
@@ -459,8 +409,6 @@ export const ITINERARY = [
       {
         id: "d5-03",
         name: "Seongsu-dong",
-        koreanName: "성수동",
-        address: "서울 성동구 연무장길",
         time: "10:30",
         endTime: "12:00",
         notes: "Café, Olive Young N, Nyunyu Seongsu, pop-up. Kedai buka ~11 AM.",
@@ -469,8 +417,6 @@ export const ITINERARY = [
       {
         id: "d5-04",
         name: "Jayeondo Salt Bread (Seongsu)",
-        koreanName: "자연도소금빵 성수",
-        address: "서울 성동구 연무장길 56-1",
         time: "12:00",
         endTime: "12:20",
         notes: "Singgah 10–20 min. Boleh jadi snek pengganti lunch.",
@@ -487,8 +433,6 @@ export const ITINERARY = [
       {
         id: "d5-06",
         name: "Starfield Library + COEX Mall",
-        koreanName: "별마당도서관 · 스타필드 코엑스몰",
-        address: "서울 강남구 영동대로 513",
         time: "12:45",
         endTime: "15:45",
         notes: "Free, 10:30 AM – 10 PM. Solat Zohor di musolla COEX. Tak ada lunch.",
@@ -505,8 +449,6 @@ export const ITINERARY = [
       {
         id: "d5-08",
         name: "Gosame Hapjeong",
-        koreanName: "고삼이 합정점",
-        address: "서울 마포구 월드컵로3길 31-6",
         time: "16:30",
         endTime: "17:45",
         notes: "Ikan mackerel bakar + sotong pedas. 11 AM – 9 PM, break 3:00–4:30 PM. Semak buka hari Ahad.",
@@ -523,8 +465,6 @@ export const ITINERARY = [
       {
         id: "d5-10",
         name: "Myeongdong – Olive Young & Lotte",
-        koreanName: "명동",
-        address: "서울 중구 명동",
         time: "18:30",
         endTime: "21:30",
         notes: "Last-minute shopping sampai malam.",

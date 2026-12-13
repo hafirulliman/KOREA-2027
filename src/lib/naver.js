@@ -4,7 +4,7 @@ export function naverMapUrl(query) {
   return `https://map.naver.com/p/search/${encodeURIComponent((query || '').trim())}`
 }
 
-// Best search keyword for a place: Korean name finds the right result most often.
+// Search keyword for a place: its name.
 export function placeQuery(place) {
-  return place.koreanName?.trim() || place.name?.trim() || place.address?.trim() || ''
+  return place.name?.trim() || ''
 }

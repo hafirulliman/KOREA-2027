@@ -33,9 +33,10 @@ function useLocalStore() {
   const [checklist, setChecklist] = useLocalStorage('checklist', SEED_CHECKLIST)
   const [info, setInfo] = useLocalStorage('info', SEED_INFO)
 
-  // Older saved data had a Description field: move it into Notes once.
+  // Older saved data: move Description into Notes, drop Korean name and address.
   useEffect(() => {
-    setItinerary((prev) => (prev.some((d) => d.items.some((i) => 'description' in i)) ? normalizeItinerary(prev) : prev))
+    const old = (i) => 'description' in i || 'koreanName' in i || 'address' in i
+    setItinerary((prev) => (prev.some((d) => d.items.some(old)) ? normalizeItinerary(prev) : prev))
   }, [setItinerary])
 
   // New trip itinerary (src/data/itinerary.js): replaces the saved itinerary once.

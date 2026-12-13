@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bus, TrainFront, TrainFrontTunnel, CarTaxiFront, Ship, Plus, Pencil, Trash2, Ticket, ArrowRight, X } from 'lucide-react'
+import { Bus, TrainFront, TrainFrontTunnel, CarTaxiFront, Ship, Plus, Pencil, Copy, Trash2, Ticket, ArrowRight, X } from 'lucide-react'
 import { TRANSPORT_MODES } from '../lib/transport.js'
 import { CURRENCIES, formatMoney } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
@@ -131,7 +131,7 @@ export function TransportForm({ initial, onSave, onCancel }) {
 }
 
 // Compact card shown in the day timeline between places.
-export function TransportCard({ item, handleProps, onEdit, onDelete }) {
+export function TransportCard({ item, handleProps, onEdit, onDuplicate, onDelete }) {
   const legs = item.legs || []
   return (
     <div className="relative pl-9">
@@ -146,6 +146,9 @@ export function TransportCard({ item, handleProps, onEdit, onDelete }) {
           <div className="-mr-2 -my-1 flex shrink-0 items-center">
             <IconButton label="Edit transport" onClick={onEdit}>
               <Pencil size={15} />
+            </IconButton>
+            <IconButton label="Duplicate transport" onClick={onDuplicate}>
+              <Copy size={15} />
             </IconButton>
             <IconButton label="Delete transport" onClick={onDelete} className="text-red-500 hover:bg-red-50 hover:text-red-600">
               <Trash2 size={15} />

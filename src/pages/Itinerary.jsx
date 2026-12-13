@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Bus, Navigation, Clock, MapPin, StickyNote, Check, Ticket } from 'lucide-react'
+import { Plus, Pencil, Trash2, Copy, Bus, Navigation, Clock, StickyNote, Check, Ticket } from 'lucide-react'
 import { TRIP, PLACE_FEE_CATEGORIES } from '../data/trip.js'
 import { addDays, formatDate, formatTimeRange, formatMoney, CURRENCIES } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
@@ -10,7 +10,7 @@ import { isPlace, isTransport } from '../lib/transport.js'
 import { changedFields } from '../lib/tripTree.js'
 import { Card, Button, LinkButton, IconButton, Field, Sheet, Segmented, inputClass, ProgressBar } from '../components/ui.jsx'
 
-const EMPTY_FORM = { name: '', koreanName: '', address: '', time: '', endTime: '', notes: '' }
+const EMPTY_FORM = { name: '', time: '', endTime: '', notes: '' }
 
 function ActivityForm({ initial, initialDay, onSave, onCancel }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initial })
@@ -36,14 +36,8 @@ function ActivityForm({ initial, initialDay, onSave, onCancel }) {
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <Field label="Destination name *">
+      <Field label="Destination name *" hint="Also used for the Naver Map search.">
         <input className={inputClass} value={form.name} onChange={set('name')} placeholder="e.g. Gyeongbokgung Palace" required autoFocus />
-      </Field>
-      <Field label="Korean name" hint="Used for the Naver Map search – gives the most accurate result.">
-        <input className={inputClass} value={form.koreanName} onChange={set('koreanName')} placeholder="e.g. 경복궁" lang="ko" />
-      </Field>
-      <Field label="Address">
-        <input className={inputClass} value={form.address} onChange={set('address')} placeholder="e.g. 서울 종로구 사직로 161" />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Start time">
@@ -136,7 +130,7 @@ function DayTitleForm({ initial, onSave, onCancel }) {
   )
 }
 
-function ActivityCard({ item, handleProps, onToggle, onEdit, onDelete }) {
+function ActivityCard({ item, handleProps, onToggle, onEdit, onDuplicate, onDelete }) {
   return (
     <div className="relative pl-9">
       {/* timeline dot */}
@@ -161,16 +155,10 @@ function ActivityCard({ item, handleProps, onToggle, onEdit, onDelete }) {
             <h3 className={`mt-0.5 font-bold leading-snug ${item.visited ? 'text-slate-500 line-through decoration-emerald-600/60' : ''}`}>
               {item.name}
             </h3>
-            {item.koreanName && <p className="text-sm text-slate-500" lang="ko">{item.koreanName}</p>}
           </div>
           <DragHandle label={`Drag ${item.name} to reorder`} {...handleProps} className="-mr-2 -mt-1" />
         </div>
 
-        {item.address && (
-          <p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600">
-            <MapPin size={14} className="mt-0.5 shrink-0" /> {item.address}
-          </p>
-        )}
         {item.fee && Number(item.fee.amount) > 0 && (
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-sm font-semibold text-emerald-800">
             <Ticket size={14} /> {formatMoney(item.fee.amount, item.fee.currency)}
@@ -190,10 +178,13 @@ function ActivityCard({ item, handleProps, onToggle, onEdit, onDelete }) {
 
         <div className="mt-3 flex items-center gap-2">
           <LinkButton href={naverMapUrl(placeQuery(item))} className="flex-1 py-2">
-            <Navigation size={15} /> Open in Naver Map
+            <Navigation size={15} /> Naver Map
           </LinkButton>
           <IconButton label={`Edit ${item.name}`} onClick={onEdit} className="border border-slate-200">
             <Pencil size={16} />
+          </IconButton>
+          <IconButton label={`Duplicate ${item.name}`} onClick={onDuplicate} className="border border-slate-200">
+            <Copy size={16} />
           </IconButton>
           <IconButton label={`Delete ${item.name}`} onClick={onDelete} className="border border-red-100 text-red-500 hover:bg-red-50 hover:text-red-600">
             <Trash2 size={16} />
@@ -224,6 +215,19 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
       updateDay(day.day, (items) => items.filter((i) => i.id !== item.id))
     }
   }
+
+  // Copy a place or transport and put the copy right below it
+  const duplicate = (item) =>
+    updateDay(day.day, (items) => {
+      const index = items.findIndex((i) => i.id === item.id)
+      const source = index >= 0 ? items[index] : item
+      const copy = isTransport(source)
+        ? { ...source, id: newId(), legs: (source.legs || []).map((l) => ({ ...l, id: newId() })) }
+        : { ...source, id: newId(), visited: false }
+      const next = [...items]
+      next.splice(index >= 0 ? index + 1 : items.length, 0, copy)
+      return next
+    })
 
   const reorder = (from, to, id) => updateDay(day.day, (items) => moveById(items, id, to))
 
@@ -324,6 +328,7 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
                   item={item}
                   handleProps={handleProps}
                   onEdit={() => setEditingTransport({ item })}
+                  onDuplicate={() => duplicate(item)}
                   onDelete={() => remove(item)}
                 />
               ) : (
@@ -332,6 +337,7 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
                   handleProps={handleProps}
                   onToggle={() => toggle(item.id)}
                   onEdit={() => setEditing({ item })}
+                  onDuplicate={() => duplicate(item)}
                   onDelete={() => remove(item)}
                 />
               )
