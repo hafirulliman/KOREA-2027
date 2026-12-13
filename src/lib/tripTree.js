@@ -10,6 +10,7 @@
 //   info/<id>                    { title, details, order }
 //   budgets                      { KRW, MYR }
 //   settings/currency            'KRW' | 'MYR'
+//   settings/travellers          names for the printed itinerary, one per line
 //   meta                         { createdAt, createdBy, source }
 import { SEED_ITINERARY, SEED_CHECKLIST, SEED_INFO, OLD_SAMPLE_IDS } from '../data/trip.js'
 
@@ -91,6 +92,7 @@ export function fromTree(tree) {
     expenses: listFromObject(t.expenses, VALID.expense),
     budgets: { ...DEFAULT_BUDGETS, ...(isObj(t.budgets) ? t.budgets : {}) },
     currency: t.settings?.currency === 'MYR' ? 'MYR' : 'KRW',
+    travellers: typeof t.settings?.travellers === 'string' ? t.settings.travellers : '',
     checklist: listFromObject(t.checklist, VALID.check),
     info: listFromObject(t.info, VALID.info),
   }
@@ -106,13 +108,17 @@ export const PARTS = {
   expenses: { path: 'expenses', toTree: (list) => listToObject(list, false) },
   budgets: { path: 'budgets', toTree: (b) => clean({ KRW: Number(b.KRW) || 0, MYR: Number(b.MYR) || 0 }) },
   currency: { path: 'settings/currency', toTree: (c) => c },
+  travellers: { path: 'settings/travellers', toTree: (s) => (typeof s === 'string' && s.trim() ? s.trim() : null) },
   checklist: { path: 'checklist', toTree: (list) => listToObject(list) },
   info: { path: 'info', toTree: (list) => listToObject(list) },
 }
 
 export function stateToTree(state) {
   const tree = {}
-  for (const [key, part] of Object.entries(PARTS)) setAt(tree, part.path, part.toTree(state[key]))
+  for (const [key, part] of Object.entries(PARTS)) {
+    const value = part.toTree(state[key])
+    if (value !== null && value !== undefined) setAt(tree, part.path, value)
+  }
   return tree
 }
 
@@ -206,6 +212,7 @@ export function readLocalState() {
     expenses: readLocal('expenses') || [],
     budgets: { ...DEFAULT_BUDGETS, ...(readLocal('budgets') || {}) },
     currency: readLocal('currency') === 'MYR' ? 'MYR' : 'KRW',
+    travellers: readLocal('travellers') || '',
     checklist: readLocal('checklist') || SEED_CHECKLIST,
     info: readLocal('info') || SEED_INFO,
   }

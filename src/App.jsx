@@ -6,6 +6,7 @@ import Home from './pages/Home.jsx'
 import Itinerary from './pages/Itinerary.jsx'
 import Budget from './pages/Budget.jsx'
 import Info from './pages/Info.jsx'
+import PrintItinerary from './components/PrintItinerary.jsx'
 
 const TABS = [
   { id: 'home', label: 'Home', title: 'Dashboard', icon: HomeIcon },
@@ -27,8 +28,8 @@ export default function App() {
   // All trip data. With Firebase configured it is the shared live trip
   // (both phones); otherwise it is saved on this phone only (localStorage).
   const store = useTripStore()
-  const { itinerary, expenses, budgets, currency, checklist, info } = store.data
-  const { setItinerary, setExpenses, setBudgets, setCurrency, setChecklist, setInfo } = store.setters
+  const { itinerary, expenses, budgets, currency, checklist, info, travellers } = store.data
+  const { setItinerary, setExpenses, setBudgets, setCurrency, setChecklist, setInfo, setTravellers } = store.setters
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())
@@ -52,68 +53,75 @@ export default function App() {
   if (store.status !== 'ready') return <SyncGate store={store} />
 
   return (
-    <div className="min-h-screen">
-      <header className="pt-safe sticky top-0 z-30 bg-navy-900 text-white">
-        <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-3">
-          <h1 className="text-xl font-extrabold tracking-tight">
-            KOREA <span className="text-emerald-400">2027</span>
-          </h1>
-          <div className="text-right">
-            <span className="text-sm font-medium text-slate-300">{current.title}</span>
-            <SyncStatus sync={store.sync} />
+    <>
+      <div className="min-h-screen print:hidden">
+        <header className="pt-safe sticky top-0 z-30 bg-navy-900 text-white">
+          <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-3">
+            <h1 className="text-xl font-extrabold tracking-tight">
+              KOREA <span className="text-emerald-400">2027</span>
+            </h1>
+            <div className="text-right">
+              <span className="text-sm font-medium text-slate-300">{current.title}</span>
+              <SyncStatus sync={store.sync} />
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto max-w-xl px-4 pb-32 pt-4">
-        <SyncBanners store={store} />
-        {tab === 'home' && (
-          <Home itinerary={itinerary} expenses={expenses} budgets={budgets} onOpenDay={openDay} onGo={go} />
-        )}
-        {tab === 'itinerary' && (
-          <Itinerary
-            itinerary={itinerary}
-            setItinerary={setItinerary}
-            selectedDay={selectedDay}
-            setSelectedDay={setSelectedDay}
-          />
-        )}
-        {tab === 'budget' && (
-          <Budget
-            expenses={expenses}
-            setExpenses={setExpenses}
-            itinerary={itinerary}
-            onOpenDay={openDay}
-            budgets={budgets}
-            setBudgets={setBudgets}
-            currency={currency}
-            setCurrency={setCurrency}
-          />
-        )}
-        {tab === 'info' && <Info checklist={checklist} setChecklist={setChecklist} info={info} setInfo={setInfo} store={store} />}
-      </main>
+        <main className="mx-auto max-w-xl px-4 pb-32 pt-4">
+          <SyncBanners store={store} />
+          {tab === 'home' && (
+            <Home itinerary={itinerary} expenses={expenses} budgets={budgets} onOpenDay={openDay} onGo={go} />
+          )}
+          {tab === 'itinerary' && (
+            <Itinerary
+              itinerary={itinerary}
+              setItinerary={setItinerary}
+              selectedDay={selectedDay}
+              setSelectedDay={setSelectedDay}
+              info={info}
+              travellers={travellers}
+              setTravellers={setTravellers}
+              onOpenInfo={() => go('info')}
+            />
+          )}
+          {tab === 'budget' && (
+            <Budget
+              expenses={expenses}
+              setExpenses={setExpenses}
+              itinerary={itinerary}
+              onOpenDay={openDay}
+              budgets={budgets}
+              setBudgets={setBudgets}
+              currency={currency}
+              setCurrency={setCurrency}
+            />
+          )}
+          {tab === 'info' && <Info checklist={checklist} setChecklist={setChecklist} info={info} setInfo={setInfo} store={store} />}
+        </main>
 
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur" aria-label="Main">
-        <div className="mx-auto grid max-w-xl grid-cols-4">
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const active = id === tab
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => go(id)}
-                aria-current={active ? 'page' : undefined}
-                className={`flex min-w-0 flex-col items-center gap-1 py-2.5 text-[10px] font-semibold min-[360px]:text-[11px] transition-colors ${
-                  active ? 'text-emerald-600' : 'text-slate-500 hover:text-navy-900'
-                }`}
-              >
-                <Icon size={22} strokeWidth={active ? 2.4 : 1.9} />
-                <span className="max-w-full truncate px-0.5">{label}</span>
-              </button>
-            )
-          })}
-        </div>
-      </nav>
-    </div>
+        <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur" aria-label="Main">
+          <div className="mx-auto grid max-w-xl grid-cols-4">
+            {TABS.map(({ id, label, icon: Icon }) => {
+              const active = id === tab
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => go(id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex min-w-0 flex-col items-center gap-1 py-2.5 text-[10px] font-semibold min-[360px]:text-[11px] transition-colors ${
+                    active ? 'text-emerald-600' : 'text-slate-500 hover:text-navy-900'
+                  }`}
+                >
+                  <Icon size={22} strokeWidth={active ? 2.4 : 1.9} />
+                  <span className="max-w-full truncate px-0.5">{label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </nav>
+      </div>
+      <PrintItinerary itinerary={itinerary} info={info} travellers={travellers} />
+    </>
   )
 }

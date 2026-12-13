@@ -33,6 +33,7 @@ function useLocalStore() {
   const [currency, setCurrency] = useLocalStorage('currency', 'KRW')
   const [checklist, setChecklist] = useLocalStorage('checklist', SEED_CHECKLIST)
   const [info, setInfo] = useLocalStorage('info', SEED_INFO)
+  const [travellers, setTravellers] = useLocalStorage('travellers', '')
 
   // Older saved data: move Description into Notes, drop Korean name and address.
   useEffect(() => {
@@ -59,8 +60,8 @@ function useLocalStore() {
   return {
     mode: 'local',
     status: 'ready',
-    data: { itinerary, expenses, budgets, currency, checklist, info },
-    setters: { setItinerary, setExpenses, setBudgets, setCurrency, setChecklist, setInfo },
+    data: { itinerary, expenses, budgets, currency, checklist, info, travellers },
+    setters: { setItinerary, setExpenses, setBudgets, setCurrency, setChecklist, setInfo, setTravellers },
     sync: null,
   }
 }
@@ -196,6 +197,7 @@ function useFirebaseStore() {
       setCurrency: (v) => write('currency', v),
       setChecklist: (v) => write('checklist', v),
       setInfo: (v) => write('info', v),
+      setTravellers: (v) => write('travellers', v),
     }),
     [write],
   )

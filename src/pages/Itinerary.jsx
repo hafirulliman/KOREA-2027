@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Copy, Bus, Navigation, Clock, StickyNote, Check, Ticket } from 'lucide-react'
+import { flushSync } from 'react-dom'
+import { Plus, Pencil, Trash2, Copy, Bus, Navigation, Clock, StickyNote, Check, Ticket, Printer, AlertCircle } from 'lucide-react'
 import { TRIP, PLACE_FEE_CATEGORIES } from '../data/trip.js'
 import { addDays, formatDate, formatTimeRange, formatMoney, CURRENCIES } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
 import SortableList, { DragHandle, moveById } from '../components/Sortable.jsx'
 import { TransportForm, TransportCard } from '../components/Transport.jsx'
+import { travellerList, infoDetails } from '../components/PrintItinerary.jsx'
 import { isPlace, isTransport } from '../lib/transport.js'
 import { changedFields } from '../lib/tripTree.js'
 import { Card, Button, LinkButton, IconButton, Field, Sheet, Segmented, inputClass, ProgressBar } from '../components/ui.jsx'
@@ -195,10 +197,60 @@ function ActivityCard({ item, handleProps, onToggle, onEdit, onDuplicate, onDele
   )
 }
 
-export default function Itinerary({ itinerary, setItinerary, selectedDay, setSelectedDay }) {
+// Print / Save as PDF: names of the travellers (saved in the trip, not in the
+// website's code) and a check that hotel and flights are filled in.
+function PrintForm({ travellers, setTravellers, info, onOpenInfo, onClose }) {
+  const [names, setNames] = useState(travellers || '')
+  const missing = [
+    ['info-hotel', 'hotel name & address'],
+    ['info-flight-out', 'flight to Korea'],
+    ['info-flight-back', 'flight home'],
+  ].filter(([id]) => !infoDetails(info, id))
+
+  const save = () => {
+    if (names.trim() !== (travellers || '').trim()) flushSync(() => setTravellers(names))
+  }
+  const print = () => {
+    save() // the printout uses the names right away
+    window.print()
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-slate-600">
+        A4 itinerary in English for immigration: travellers, hotel, flights and each day's places with times. Each day stays on one page.
+      </p>
+      <Field label="Travellers (one name per line)" hint="Saved in the shared trip, so both phones print the same names.">
+        <textarea className={inputClass} rows={3} value={names} onChange={(e) => setNames(e.target.value)} onBlur={save} placeholder="Full name as in passport" />
+      </Field>
+      {missing.length > 0 && (
+        <div className="flex gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
+          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+          <p>
+            Not filled in yet: {missing.map(([, label]) => label).join(', ')}. Add them in{' '}
+            <button type="button" className="font-semibold underline" onClick={() => { save(); onClose(); onOpenInfo() }}>
+              Info → Important info
+            </button>{' '}
+            so they appear on the printout.
+          </p>
+        </div>
+      )}
+      <Button className="w-full py-3" onClick={print}>
+        <Printer size={18} /> Print / Save as PDF
+      </Button>
+      <p className="text-xs text-slate-500">
+        On iPhone, in the print screen tap the Share button (top), then <b>Save to Files</b> to keep a PDF, or choose a printer.
+      </p>
+      {travellerList(names).length === 0 && <p className="text-xs text-slate-500">No traveller names yet – the printout will leave them out.</p>}
+    </div>
+  )
+}
+
+export default function Itinerary({ itinerary, setItinerary, selectedDay, setSelectedDay, info, travellers, setTravellers, onOpenInfo }) {
   const [editing, setEditing] = useState(null) // null | { item?: activity } (no item = adding)
   const [editingTransport, setEditingTransport] = useState(null) // null | { item? }
   const [editingTitle, setEditingTitle] = useState(false)
+  const [printing, setPrinting] = useState(false)
 
   const day = itinerary.find((d) => d.day === selectedDay) || itinerary[0]
   const places = day.items.filter(isPlace)
@@ -355,6 +407,16 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
         </Button>
         {day.items.length > 1 && <p className="pt-1 text-center text-xs text-slate-500">Drag ⠿ to move transport between places.</p>}
       </div>
+
+      <Button variant="secondary" className="mt-6 w-full py-3" onClick={() => setPrinting(true)}>
+        <Printer size={18} /> Print / Save as PDF (all 5 days)
+      </Button>
+
+      {printing && (
+        <Sheet title="Print itinerary" onClose={() => setPrinting(false)}>
+          <PrintForm travellers={travellers} setTravellers={setTravellers} info={info} onOpenInfo={onOpenInfo} onClose={() => setPrinting(false)} />
+        </Sheet>
+      )}
 
       {editing && (
         <Sheet title={editing.item ? 'Edit destination' : `Add destination`} onClose={() => setEditing(null)}>
