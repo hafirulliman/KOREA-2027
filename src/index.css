@@ -12,6 +12,11 @@ html, body, #root {
   min-height: 100%;
 }
 
+/* No pinch or double-tap zoom: scrolling only */
+html {
+  touch-action: pan-x pan-y;
+}
+
 body {
   background: #f3f5f9;
   color: var(--color-navy-900);
