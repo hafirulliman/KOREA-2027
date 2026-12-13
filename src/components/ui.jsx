@@ -71,9 +71,9 @@ export function Field({ label, children, hint }) {
 export const inputClass =
   'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-navy-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20'
 
-export function Segmented({ options, value, onChange, className = '', label }) {
+export function Segmented({ options, value, onChange, className = '', label, grid = false }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-xl bg-slate-100 p-1 ${className}`}>
+    <div role="radiogroup" aria-label={label} className={`${grid ? 'grid grid-cols-3 gap-1' : 'inline-flex'} rounded-xl bg-slate-100 p-1 ${className}`}>
       {options.map((opt) => {
         const active = opt.value === value
         return (

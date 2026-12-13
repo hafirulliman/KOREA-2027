@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Bus, TrainFront, TrainFrontTunnel, Plus, Pencil, Trash2, Ticket, ArrowRight, X } from 'lucide-react'
+import { Bus, TrainFront, TrainFrontTunnel, CarTaxiFront, Ship, Plus, Pencil, Trash2, Ticket, ArrowRight, X } from 'lucide-react'
 import { TRANSPORT_MODES } from '../lib/transport.js'
 import { CURRENCIES, formatMoney } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import SortableList, { DragHandle, moveItem } from './Sortable.jsx'
 import { Card, Button, IconButton, Field, Segmented, inputClass } from './ui.jsx'
 
-const MODE_ICONS = { Subway: TrainFrontTunnel, Bus: Bus, Train: TrainFront }
+const MODE_ICONS = { Subway: TrainFrontTunnel, Bus: Bus, Train: TrainFront, Taxi: CarTaxiFront, Ferry: Ship }
 
 export function ModeIcon({ mode, size = 16, className = '' }) {
   const Icon = MODE_ICONS[mode] || Bus
@@ -69,7 +69,8 @@ export function TransportForm({ initial, onSave, onCancel }) {
                 options={TRANSPORT_MODES.map((m) => ({ value: m, label: m }))}
                 value={leg.mode}
                 onChange={(mode) => setLeg(leg.id, { mode })}
-                className="mb-2 flex w-full"
+                className="mb-2 w-full"
+                grid
               />
               <div className="space-y-2">
                 <Field label="From (place / station)">

@@ -1,8 +1,8 @@
 // Trip itinerary for 13–17 Jan 2027 (imported from korea-2027-itinerary.json;
-// walking, taxi and ferry rides left out).
+// walking rides left out).
 // Used when the shared trip is first set up, and once to replace the old itinerary.
 // Change ITINERARY_VERSION only if this list should replace the trip's itinerary again.
-export const ITINERARY_VERSION = 'korea-2027-itinerary-v2'
+export const ITINERARY_VERSION = 'korea-2027-itinerary-v3'
 
 const KRW = (amount) => ({ amount, currency: 'KRW', category: 'Transport' })
 
@@ -134,6 +134,14 @@ export const ITINERARY = [
       },
       {
         id: "d2-04",
+        type: 'transport',
+        legs: [
+          { id: "d2-04-1", mode: "Taxi", from: "Gapyeong Station", to: "Nami Island Wharf" },
+        ],
+        fee: KRW(6000),
+      },
+      {
+        id: "d2-05",
         name: "Nami Island",
         koreanName: "남이섬",
         address: "경기 가평군 가평읍 북한강변로 1024 (Gapyeong Wharf)",
@@ -143,7 +151,7 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d2-05",
+        id: "d2-06",
         name: "Asian Family Restaurant Dongmoon",
         koreanName: "동문 (남이섬)",
         address: "남이섬 안",
@@ -153,7 +161,7 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d2-06",
+        id: "d2-07",
         name: "Nami Island (sambung)",
         koreanName: "남이섬",
         address: "남이섬",
@@ -163,24 +171,33 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d2-07",
+        id: "d2-08",
         type: 'transport',
         legs: [
-          { id: "d2-07-1", mode: "Train", from: "Gapyeong Station (ITX 5:15 PM)", to: "Cheongnyangni" },
+          { id: "d2-08-1", mode: "Ferry", from: "Nami Island", to: "Gapyeong Wharf" },
+          { id: "d2-08-2", mode: "Taxi", from: "Gapyeong Wharf", to: "Gapyeong Station" },
+        ],
+        fee: KRW(6000),
+      },
+      {
+        id: "d2-09",
+        type: 'transport',
+        legs: [
+          { id: "d2-09-1", mode: "Train", from: "Gapyeong Station (ITX 5:15 PM)", to: "Cheongnyangni" },
         ],
         fee: KRW(5700),
       },
       {
-        id: "d2-08",
+        id: "d2-10",
         type: 'transport',
         legs: [
-          { id: "d2-08-1", mode: "Subway", from: "Cheongnyangni (Line 1)", to: "Dongdaemun" },
-          { id: "d2-08-2", mode: "Subway", from: "Dongdaemun (Line 4)", to: "Dongdaemun History & Culture Park" },
+          { id: "d2-10-1", mode: "Subway", from: "Cheongnyangni (Line 1)", to: "Dongdaemun" },
+          { id: "d2-10-2", mode: "Subway", from: "Dongdaemun (Line 4)", to: "Dongdaemun History & Culture Park" },
         ],
         fee: null,
       },
       {
-        id: "d2-09",
+        id: "d2-11",
         name: "Nyunyu Dongdaemun",
         koreanName: "뉴뉴 동대문점",
         address: "서울 중구 마장로 34",
@@ -190,15 +207,15 @@ export const ITINERARY = [
         visited: false,
       },
       {
-        id: "d2-10",
+        id: "d2-12",
         type: 'transport',
         legs: [
-          { id: "d2-10-1", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 4)", to: "Myeongdong" },
+          { id: "d2-12-1", mode: "Subway", from: "Dongdaemun History & Culture Park (Line 4)", to: "Myeongdong" },
         ],
         fee: null,
       },
       {
-        id: "d2-11",
+        id: "d2-13",
         name: "Busan Jib Myeongdong",
         koreanName: "부산집 명동",
         address: "서울 중구 명동8길 11-4",
