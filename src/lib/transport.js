@@ -1,5 +1,5 @@
 // Itinerary items are either places (default) or transport between places.
-export const TRANSPORT_MODES = ['Subway', 'Bus', 'Train']
+export const TRANSPORT_MODES = ['Subway', 'Bus', 'Train', 'Walk', 'Taxi', 'Ferry']
 
 export const isTransport = (item) => item.type === 'transport'
 export const isPlace = (item) => item.type !== 'transport'

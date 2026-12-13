@@ -7,70 +7,11 @@ export const TRIP = {
 
 export const EXPENSE_CATEGORIES = ['Food', 'Transport', 'Shopping', 'Accommodation', 'Attractions', 'Other']
 
-// Starting itinerary used only the first time the site is opened (or after
-// clearing browser data). After that, everything comes from localStorage.
-export const SEED_ITINERARY = [
-  {
-    day: 1,
-    title: 'Seoul Heritage & Traditional Streets',
-    items: [
-      {
-        id: 'seed-1',
-        name: 'Gyeongbokgung Palace',
-        koreanName: '경복궁',
-        address: '서울 종로구 사직로 161',
-        time: '09:00',
-        endTime: '11:30',
-        notes: '',
-        visited: false,
-      },
-      {
-        id: 'seed-2',
-        name: 'Bukchon Hanok Village',
-        koreanName: '북촌한옥마을',
-        address: '서울 종로구 계동길 37',
-        time: '11:45',
-        endTime: '13:00',
-        notes: 'Residential area – keep quiet.',
-        visited: false,
-      },
-      {
-        id: 'seed-3',
-        name: 'Insadong',
-        koreanName: '인사동',
-        address: '서울 종로구 인사동길',
-        time: '13:15',
-        endTime: '14:45',
-        notes: '',
-        visited: false,
-      },
-      {
-        id: 'seed-4',
-        name: 'Ikseon-dong Hanok Street',
-        koreanName: '익선동 한옥거리',
-        address: '서울 종로구 익선동',
-        time: '15:00',
-        endTime: '16:30',
-        notes: '',
-        visited: false,
-      },
-      {
-        id: 'seed-5',
-        name: 'Gwangjang Market',
-        koreanName: '광장시장',
-        address: '서울 종로구 창경궁로 88',
-        time: '17:00',
-        endTime: '19:00',
-        notes: 'Check halal-friendly stalls.',
-        visited: false,
-      },
-    ],
-  },
-  { day: 2, title: '', items: [] },
-  { day: 3, title: '', items: [] },
-  { day: 4, title: '', items: [] },
-  { day: 5, title: '', items: [] },
-]
+// The trip itinerary (13–17 Jan 2027) lives in itinerary.js.
+export { ITINERARY as SEED_ITINERARY, ITINERARY_VERSION } from './itinerary.js'
+
+// Ids of the old sample itinerary. Old saved copies of it are never added to the shared trip again.
+export const OLD_SAMPLE_IDS = ['seed-1', 'seed-2', 'seed-3', 'seed-4', 'seed-5']
 
 // Starting packing checklist (January in Seoul can drop below −10°C).
 export const SEED_CHECKLIST = [

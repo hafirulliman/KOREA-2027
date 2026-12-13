@@ -3,7 +3,7 @@ import { onAuthStateChanged, signInAnonymously } from 'firebase/auth'
 import { ref, onValue, update, runTransaction } from 'firebase/database'
 import { auth, db, firebaseEnabled } from './firebase.js'
 import { useLocalStorage } from './storage.js'
-import { SEED_ITINERARY, SEED_CHECKLIST, SEED_INFO } from '../data/trip.js'
+import { SEED_ITINERARY, SEED_CHECKLIST, SEED_INFO, ITINERARY_VERSION } from '../data/trip.js'
 import {
   PARTS,
   fromTree,
@@ -36,6 +36,13 @@ function useLocalStore() {
   // Older saved data had a Description field: move it into Notes once.
   useEffect(() => {
     setItinerary((prev) => (prev.some((d) => d.items.some((i) => 'description' in i)) ? normalizeItinerary(prev) : prev))
+  }, [setItinerary])
+
+  // New trip itinerary (src/data/itinerary.js): replaces the saved itinerary once.
+  useEffect(() => {
+    if (localStorage.getItem('korea2027.itineraryVersion') === ITINERARY_VERSION) return
+    setItinerary(SEED_ITINERARY)
+    localStorage.setItem('korea2027.itineraryVersion', ITINERARY_VERSION)
   }, [setItinerary])
 
   return {
@@ -119,6 +126,22 @@ function useFirebaseStore() {
       }),
     [],
   )
+
+  // 5. New trip itinerary (src/data/itinerary.js): replaces the shared itinerary
+  //    once. The transaction marks the trip with the version, so it never runs
+  //    twice, even if both phones open the site at the same moment.
+  const itineraryImport = useRef(false)
+  useEffect(() => {
+    if (!tree?.meta || tree.meta.itinerary === ITINERARY_VERSION || itineraryImport.current) return
+    itineraryImport.current = true
+    runTransaction(ref(db, 'trip'), (current) => {
+      if (!current?.meta || current.meta.itinerary === ITINERARY_VERSION) return // already done: change nothing
+      return { ...current, days: PARTS.itinerary.toTree(SEED_ITINERARY), meta: { ...current.meta, itinerary: ITINERARY_VERSION } }
+    }).catch((e) => {
+      itineraryImport.current = false
+      setWriteError(e.message)
+    })
+  }, [tree])
 
   // Save one part of the data: work out exactly what changed and send only that.
   const write = useCallback((key, valueOrFn) => {

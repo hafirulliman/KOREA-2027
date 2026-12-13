@@ -43,7 +43,8 @@ Or use the CLI: `npx vercel` (preview) and then `npx vercel --prod`.
 
 ## Where to change things
 
-- Trip dates, expense categories, starting itinerary, checklist, info cards, emergency numbers: `src/data/trip.js`
+- Trip dates, expense categories, starting checklist, info cards, emergency numbers: `src/data/trip.js`
+- Trip itinerary (13–17 Jan 2027): `src/data/itinerary.js`. It replaced the shared itinerary once. To replace it again after editing the file, change `ITINERARY_VERSION`; edits made in the app are then overwritten.
 
 ## Shared live trip (Firebase)
 

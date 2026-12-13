@@ -11,7 +11,7 @@
 //   budgets                      { KRW, MYR }
 //   settings/currency            'KRW' | 'MYR'
 //   meta                         { createdAt, createdBy, source }
-import { SEED_ITINERARY, SEED_CHECKLIST, SEED_INFO } from '../data/trip.js'
+import { SEED_ITINERARY, SEED_CHECKLIST, SEED_INFO, OLD_SAMPLE_IDS } from '../data/trip.js'
 
 export const DAYS = [1, 2, 3, 4, 5]
 export const DEFAULT_BUDGETS = { KRW: 0, MYR: 0 }
@@ -234,7 +234,7 @@ export function setMigrationRecord(record) {
 }
 
 // Starting items have fixed ids on every phone; they are not "new" data.
-const SEED_IDS = new Set([...SEED_ITINERARY.flatMap((d) => d.items.map((i) => i.id)), ...SEED_CHECKLIST.map((c) => c.id), ...SEED_INFO.map((i) => i.id)])
+const SEED_IDS = new Set([...OLD_SAMPLE_IDS, ...SEED_ITINERARY.flatMap((d) => d.items.map((i) => i.id)), ...SEED_CHECKLIST.map((c) => c.id), ...SEED_INFO.map((i) => i.id)])
 
 // Updates that ADD this phone's own items that the shared trip doesn't have yet.
 // Matching is by id, so running it twice never creates duplicates, and it never

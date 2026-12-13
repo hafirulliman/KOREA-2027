@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Bus, TrainFront, TrainFrontTunnel, Plus, Pencil, Trash2, Ticket, ArrowRight, X } from 'lucide-react'
+import { Bus, TrainFront, TrainFrontTunnel, Footprints, CarTaxiFront, Ship, Plus, Pencil, Trash2, Ticket, ArrowRight, X, StickyNote } from 'lucide-react'
 import { TRANSPORT_MODES } from '../lib/transport.js'
 import { CURRENCIES, formatMoney } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import SortableList, { DragHandle, moveItem } from './Sortable.jsx'
 import { Card, Button, IconButton, Field, Segmented, inputClass } from './ui.jsx'
 
-const MODE_ICONS = { Subway: TrainFrontTunnel, Bus: Bus, Train: TrainFront }
+const MODE_ICONS = { Subway: TrainFrontTunnel, Bus: Bus, Train: TrainFront, Walk: Footprints, Taxi: CarTaxiFront, Ferry: Ship }
 
 export function ModeIcon({ mode, size = 16, className = '' }) {
   const Icon = MODE_ICONS[mode] || Bus
@@ -24,6 +24,7 @@ export function TransportForm({ initial, onSave, onCancel }) {
     amount: initial?.fee?.amount ? String(initial.fee.amount) : '',
     currency: initial?.fee?.currency || 'KRW',
   })
+  const [notes, setNotes] = useState(initial?.notes || '')
 
   const setLeg = (id, patch) => setLegs((prev) => prev.map((l) => (l.id === id ? { ...l, ...patch } : l)))
   const filled = legs.filter((l) => l.from.trim() || l.to.trim())
@@ -38,6 +39,7 @@ export function TransportForm({ initial, onSave, onCancel }) {
         amount > 0
           ? { amount: fee.currency === 'KRW' ? Math.round(amount) : Math.round(amount * 100) / 100, currency: fee.currency, category: 'Transport' }
           : null,
+      notes: notes.trim(),
     })
   }
 
@@ -69,7 +71,8 @@ export function TransportForm({ initial, onSave, onCancel }) {
                 options={TRANSPORT_MODES.map((m) => ({ value: m, label: m }))}
                 value={leg.mode}
                 onChange={(mode) => setLeg(leg.id, { mode })}
-                className="mb-2 flex w-full"
+                className="mb-2 w-full"
+                grid
               />
               <div className="space-y-2">
                 <Field label="From (place / station)">
@@ -116,6 +119,10 @@ export function TransportForm({ initial, onSave, onCancel }) {
         </div>
         <p className="text-xs text-slate-500">Added to your Budget as a Transport fee.</p>
       </div>
+
+      <Field label="Notes (optional)">
+        <textarea className={inputClass} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Exit number, ticket info, timing…" />
+      </Field>
 
       <div className="grid grid-cols-2 gap-3 pt-2">
         <Button variant="secondary" onClick={onCancel}>
@@ -168,6 +175,11 @@ export function TransportCard({ item, handleProps, onEdit, onDelete }) {
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-sm font-semibold text-sky-800 ring-1 ring-sky-100">
             <Ticket size={14} /> {formatMoney(item.fee.amount, item.fee.currency)}
             <span className="font-normal text-sky-700">· Transport fee</span>
+          </p>
+        )}
+        {item.notes && (
+          <p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600">
+            <StickyNote size={14} className="mt-0.5 shrink-0 text-sky-700" /> <span className="min-w-0 whitespace-pre-wrap break-words">{item.notes}</span>
           </p>
         )}
       </Card>
