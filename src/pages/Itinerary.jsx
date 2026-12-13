@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Plus, Pencil, Trash2, Copy, Bus, Navigation, Clock, StickyNote, Check, Ticket, Printer, AlertCircle } from 'lucide-react'
+import { Plus, Pencil, Trash2, Copy, Bus, Navigation, Clock, StickyNote, Check, Ticket, Printer, AlertCircle, Share, FileDown } from 'lucide-react'
 import { TRIP, PLACE_FEE_CATEGORIES } from '../data/trip.js'
 import { addDays, formatDate, formatTimeRange, formatMoney, CURRENCIES } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
 import { naverMapUrl, placeQuery } from '../lib/naver.js'
 import SortableList, { DragHandle, moveById } from '../components/Sortable.jsx'
 import { TransportForm, TransportCard } from '../components/Transport.jsx'
-import { travellerList, infoDetails } from '../components/PrintItinerary.jsx'
+import { buildItineraryPdf, travellerList, infoDetails } from '../lib/itineraryPdf.js'
 import { isPlace, isTransport } from '../lib/transport.js'
 import { changedFields } from '../lib/tripTree.js'
 import { Card, Button, LinkButton, IconButton, Field, Sheet, Segmented, inputClass, ProgressBar } from '../components/ui.jsx'
@@ -199,8 +199,14 @@ function ActivityCard({ item, handleProps, onToggle, onEdit, onDuplicate, onDele
 
 // Print / Save as PDF: names of the travellers (saved in the trip, not in the
 // website's code) and a check that hotel and flights are filled in.
-function PrintForm({ travellers, setTravellers, info, onOpenInfo, onClose }) {
+// The PDF is made in the phone itself (window.print() does nothing in the
+// Home Screen app and in WhatsApp/Instagram browsers on iPhone).
+const PDF_NAME = 'Korea-2027-Itinerary.pdf'
+
+function PrintForm({ itinerary, travellers, setTravellers, info, onOpenInfo, onClose }) {
   const [names, setNames] = useState(travellers || '')
+  const [pdf, setPdf] = useState(null) // { file, url }
+  const [status, setStatus] = useState('idle') // idle | making | error
   const missing = [
     ['info-hotel', 'hotel name & address'],
     ['info-flight-out', 'flight to Korea'],
@@ -209,6 +215,48 @@ function PrintForm({ travellers, setTravellers, info, onOpenInfo, onClose }) {
 
   const save = () => {
     if (names.trim() !== (travellers || '').trim()) flushSync(() => setTravellers(names))
+  }
+  const forget = () => {
+    if (pdf) URL.revokeObjectURL(pdf.url)
+    setPdf(null)
+  }
+  const make = async () => {
+    save()
+    forget()
+    setStatus('making')
+    try {
+      const { blob } = await buildItineraryPdf({ itinerary, info, travellers: names })
+      const file = new File([blob], PDF_NAME, { type: 'application/pdf' })
+      setPdf({ file, url: URL.createObjectURL(blob) })
+      setStatus('idle')
+    } catch (e) {
+      console.error(e)
+      setStatus('error')
+    }
+  }
+  const canShare = (file) => {
+    try {
+      return !!navigator.canShare?.({ files: [file] })
+    } catch {
+      return false
+    }
+  }
+  const share = async () => {
+    if (canShare(pdf.file)) {
+      try {
+        await navigator.share({ files: [pdf.file], title: 'Korea 2027 itinerary' })
+        return
+      } catch (e) {
+        if (e?.name === 'AbortError') return // closed the share sheet
+      }
+    }
+    // No share sheet: download the file
+    const a = document.createElement('a')
+    a.href = pdf.url
+    a.download = PDF_NAME
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
   }
   const print = () => {
     save() // the printout uses the names right away
@@ -221,7 +269,17 @@ function PrintForm({ travellers, setTravellers, info, onOpenInfo, onClose }) {
         A4 itinerary in English for immigration: travellers, hotel, flights and each day's places with times. Each day stays on one page.
       </p>
       <Field label="Travellers (one name per line)" hint="Saved in the shared trip, so both phones print the same names.">
-        <textarea className={inputClass} rows={3} value={names} onChange={(e) => setNames(e.target.value)} onBlur={save} placeholder="Full name as in passport" />
+        <textarea
+          className={inputClass}
+          rows={3}
+          value={names}
+          onChange={(e) => {
+            setNames(e.target.value)
+            forget()
+          }}
+          onBlur={save}
+          placeholder="Full name as in passport"
+        />
       </Field>
       {missing.length > 0 && (
         <div className="flex gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
@@ -235,13 +293,28 @@ function PrintForm({ travellers, setTravellers, info, onOpenInfo, onClose }) {
           </p>
         </div>
       )}
-      <Button className="w-full py-3" onClick={print}>
-        <Printer size={18} /> Print / Save as PDF
-      </Button>
-      <p className="text-xs text-slate-500">
-        On iPhone, in the print screen tap the Share button (top), then <b>Save to Files</b> to keep a PDF, or choose a printer.
-      </p>
-      {travellerList(names).length === 0 && <p className="text-xs text-slate-500">No traveller names yet – the printout will leave them out.</p>}
+      {pdf ? (
+        <>
+          <Button className="w-full py-3" onClick={share}>
+            <Share size={18} /> Save / Share PDF
+          </Button>
+          <p className="text-xs text-slate-500">
+            PDF ready ({pdf.file.size > 1048576 ? `${(pdf.file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(pdf.file.size / 1024))} KB`}). On iPhone choose <b>Save to Files</b>, or <b>Print</b> to send it to a printer.{' '}
+            <a href={pdf.url} target="_blank" rel="noreferrer" className="font-semibold text-emerald-700 underline">
+              Open PDF
+            </a>
+          </p>
+        </>
+      ) : (
+        <Button className="w-full py-3" onClick={make} disabled={status === 'making'}>
+          <FileDown size={18} /> {status === 'making' ? 'Making PDF…' : 'Create PDF'}
+        </Button>
+      )}
+      {status === 'error' && <p className="text-sm text-red-600">Could not make the PDF. Try again, or use Print below.</p>}
+      {travellerList(names).length === 0 && <p className="text-xs text-slate-500">No traveller names yet – the PDF will leave them out.</p>}
+      <button type="button" onClick={print} className="flex items-center gap-1.5 text-xs font-medium text-slate-500 underline">
+        <Printer size={14} /> Or use the browser's Print (Safari only)
+      </button>
     </div>
   )
 }
@@ -414,7 +487,7 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
 
       {printing && (
         <Sheet title="Print itinerary" onClose={() => setPrinting(false)}>
-          <PrintForm travellers={travellers} setTravellers={setTravellers} info={info} onOpenInfo={onOpenInfo} onClose={() => setPrinting(false)} />
+          <PrintForm itinerary={itinerary} travellers={travellers} setTravellers={setTravellers} info={info} onOpenInfo={onOpenInfo} onClose={() => setPrinting(false)} />
         </Sheet>
       )}
 

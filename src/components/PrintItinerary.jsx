@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom'
 import { TRIP } from '../data/trip.js'
 import { addDays, formatTimeRange, parseDate } from '../lib/format.js'
 import { isPlace } from '../lib/transport.js'
+import { travellerList, infoDetails } from '../lib/itineraryPdf.js'
 
 const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const LONG_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -10,15 +11,6 @@ const longDate = (iso) => {
   const d = parseDate(iso)
   return `${LONG_DAYS[d.getDay()]}, ${d.getDate()} ${LONG_MONTHS[d.getMonth()]} ${d.getFullYear()}`
 }
-
-export const travellerList = (text) =>
-  (text || '')
-    .split('\n')
-    .map((s) => s.trim())
-    .filter(Boolean)
-
-// Details of an "Important info" card (hotel, flights), if filled in.
-export const infoDetails = (info, id) => (info.find((i) => i.id === id)?.details || '').trim()
 
 // The printed itinerary (A4). Hidden on screen; shown only when printing.
 // Each day is kept together on one page; days share a page when they fit.
