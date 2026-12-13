@@ -10,7 +10,7 @@
 //   info/<id>                    { title, details, order }
 //   budgets                      { KRW, MYR }
 //   settings/currency            'KRW' | 'MYR'
-//   settings/travellers          names for the printed itinerary, one per line
+//   settings/travellers          names for the itinerary PDF, one per line
 //   meta                         { createdAt, createdBy, source }
 import { SEED_ITINERARY, SEED_CHECKLIST, SEED_INFO, OLD_SAMPLE_IDS } from '../data/trip.js'
 

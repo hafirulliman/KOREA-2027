@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Plus, Pencil, Trash2, Copy, Bus, Navigation, Clock, StickyNote, Check, Ticket, Printer, AlertCircle, Share, FileDown } from 'lucide-react'
+import { Plus, Pencil, Trash2, Copy, Bus, Navigation, Clock, StickyNote, Check, Ticket, AlertCircle, Share, FileDown } from 'lucide-react'
 import { TRIP, PLACE_FEE_CATEGORIES } from '../data/trip.js'
 import { addDays, formatDate, formatTimeRange, formatMoney, CURRENCIES } from '../lib/format.js'
 import { newId } from '../lib/storage.js'
@@ -197,13 +197,12 @@ function ActivityCard({ item, handleProps, onToggle, onEdit, onDuplicate, onDele
   )
 }
 
-// Print / Save as PDF: names of the travellers (saved in the trip, not in the
+// Save as PDF: names of the travellers (saved in the trip, not in the
 // website's code) and a check that hotel and flights are filled in.
-// The PDF is made in the phone itself (window.print() does nothing in the
-// Home Screen app and in WhatsApp/Instagram browsers on iPhone).
+// The PDF is made in the phone itself and handed to the Share sheet.
 const PDF_NAME = 'Korea-2027-Itinerary.pdf'
 
-function PrintForm({ itinerary, travellers, setTravellers, info, onOpenInfo, onClose }) {
+function PdfForm({ itinerary, travellers, setTravellers, info, onOpenInfo, onClose }) {
   const [names, setNames] = useState(travellers || '')
   const [pdf, setPdf] = useState(null) // { file, url }
   const [status, setStatus] = useState('idle') // idle | making | error
@@ -258,17 +257,13 @@ function PrintForm({ itinerary, travellers, setTravellers, info, onOpenInfo, onC
     a.click()
     a.remove()
   }
-  const print = () => {
-    save() // the printout uses the names right away
-    window.print()
-  }
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-slate-600">
         A4 itinerary in English for immigration: travellers, hotel, flights and each day's places with times. Each day stays on one page.
       </p>
-      <Field label="Travellers (one name per line)" hint="Saved in the shared trip, so both phones print the same names.">
+      <Field label="Travellers (one name per line)" hint="Saved in the shared trip, so both phones get the same names.">
         <textarea
           className={inputClass}
           rows={3}
@@ -289,7 +284,7 @@ function PrintForm({ itinerary, travellers, setTravellers, info, onOpenInfo, onC
             <button type="button" className="font-semibold underline" onClick={() => { save(); onClose(); onOpenInfo() }}>
               Info → Important info
             </button>{' '}
-            so they appear on the printout.
+            so they appear in the PDF.
           </p>
         </div>
       )}
@@ -299,7 +294,7 @@ function PrintForm({ itinerary, travellers, setTravellers, info, onOpenInfo, onC
             <Share size={18} /> Save / Share PDF
           </Button>
           <p className="text-xs text-slate-500">
-            PDF ready ({pdf.file.size > 1048576 ? `${(pdf.file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(pdf.file.size / 1024))} KB`}). On iPhone choose <b>Save to Files</b>, or <b>Print</b> to send it to a printer.{' '}
+            PDF ready ({pdf.file.size > 1048576 ? `${(pdf.file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(pdf.file.size / 1024))} KB`}). On iPhone choose <b>Save to Files</b>.{' '}
             <a href={pdf.url} target="_blank" rel="noreferrer" className="font-semibold text-emerald-700 underline">
               Open PDF
             </a>
@@ -310,11 +305,8 @@ function PrintForm({ itinerary, travellers, setTravellers, info, onOpenInfo, onC
           <FileDown size={18} /> {status === 'making' ? 'Making PDF…' : 'Create PDF'}
         </Button>
       )}
-      {status === 'error' && <p className="text-sm text-red-600">Could not make the PDF. Try again, or use Print below.</p>}
+      {status === 'error' && <p className="text-sm text-red-600">Could not make the PDF. Please try again.</p>}
       {travellerList(names).length === 0 && <p className="text-xs text-slate-500">No traveller names yet – the PDF will leave them out.</p>}
-      <button type="button" onClick={print} className="flex items-center gap-1.5 text-xs font-medium text-slate-500 underline">
-        <Printer size={14} /> Or use the browser's Print (Safari only)
-      </button>
     </div>
   )
 }
@@ -323,7 +315,7 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
   const [editing, setEditing] = useState(null) // null | { item?: activity } (no item = adding)
   const [editingTransport, setEditingTransport] = useState(null) // null | { item? }
   const [editingTitle, setEditingTitle] = useState(false)
-  const [printing, setPrinting] = useState(false)
+  const [makingPdf, setMakingPdf] = useState(false)
 
   const day = itinerary.find((d) => d.day === selectedDay) || itinerary[0]
   const places = day.items.filter(isPlace)
@@ -481,13 +473,13 @@ export default function Itinerary({ itinerary, setItinerary, selectedDay, setSel
         {day.items.length > 1 && <p className="pt-1 text-center text-xs text-slate-500">Drag ⠿ to move transport between places.</p>}
       </div>
 
-      <Button variant="secondary" className="mt-6 w-full py-3" onClick={() => setPrinting(true)}>
-        <Printer size={18} /> Print / Save as PDF (all 5 days)
+      <Button variant="secondary" className="mt-6 w-full py-3" onClick={() => setMakingPdf(true)}>
+        <FileDown size={18} /> Save as PDF (all 5 days)
       </Button>
 
-      {printing && (
-        <Sheet title="Print itinerary" onClose={() => setPrinting(false)}>
-          <PrintForm itinerary={itinerary} travellers={travellers} setTravellers={setTravellers} info={info} onOpenInfo={onOpenInfo} onClose={() => setPrinting(false)} />
+      {makingPdf && (
+        <Sheet title="Save itinerary as PDF" onClose={() => setMakingPdf(false)}>
+          <PdfForm itinerary={itinerary} travellers={travellers} setTravellers={setTravellers} info={info} onOpenInfo={onOpenInfo} onClose={() => setMakingPdf(false)} />
         </Sheet>
       )}
 

@@ -60,24 +60,3 @@ input[type="date"]::-webkit-date-and-time-value {
 .animate-sheet {
   animation: sheet-up 180ms ease-out;
 }
-
-/* Printed itinerary (Itinerary → Print / Save as PDF) */
-@page {
-  size: A4;
-  margin: 14mm 15mm 16mm;
-}
-@media print {
-  html,
-  body {
-    background: #fff !important;
-  }
-  .print-doc {
-    font-family: Inter, system-ui, sans-serif;
-  }
-  /* A day is never split across two pages; days share a page when they fit */
-  .print-day,
-  .print-keep {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-}
